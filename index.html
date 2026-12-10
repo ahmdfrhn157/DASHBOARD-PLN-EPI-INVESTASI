@@ -330,6 +330,26 @@ th{padding:11px 12px}
 .legend span:hover{background:#f1e6cf;transform:translateY(-1px)}
 .legend i{box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(43,29,18,.08)}
 @media (max-width:700px){.trend svg{aspect-ratio:920/340}.bar .n{min-width:0}}
+
+/* ---------- v6 pop-up tengah & halaman detail ---------- */
+.modal.drawer{top:50%;left:50%;right:auto;bottom:auto;width:min(640px,calc(100% - 32px));max-height:min(86vh,820px);border-radius:20px;transform:translate(-50%,-46%) scale(.97);opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility .2s;box-shadow:0 40px 80px -30px rgba(43,29,18,.6);overflow:hidden}
+.modal.drawer.open{transform:translate(-50%,-50%);opacity:1;visibility:visible}
+.modal .dh{border-radius:20px 20px 0 0}
+.modal .db{padding:20px 24px 24px}
+.kv4{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:700px){.kv4{grid-template-columns:1fr 1fr}}
+.pagehead{display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+.btn-back{background:#fff;border:1px solid var(--line2);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;color:var(--ink2);box-shadow:var(--sh);transition:border-color .15s,color .15s}
+.btn-back:hover{border-color:var(--sand2);color:var(--bark)}
+.crumb{color:var(--mute);font-size:13px}
+.pagebody{margin-bottom:0}
+.pagebody .tbl{max-height:none}
+.pagebody .nh{margin:0 0 8px}
+
+/* ---------- v6.1 persentase lebih besar ---------- */
+.pl .head .pill{font-size:15px;font-weight:800;padding:6px 13px;letter-spacing:-.01em}
+.pill{font-size:12.5px;padding:4px 11px}
+.kpi .v{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -381,8 +401,8 @@ th{padding:11px 12px}
 </div>
 
 <div class="scrim" id="scrim"></div>
-<aside class="drawer" id="drawer" aria-hidden="true">
-  <div class="dh"><div><div class="eyebrow" id="dEye"></div><h2 id="dTitle"></h2><div class="sub" id="dSub"></div></div><div class="dhbtns"><button id="dBack" hidden>&larr; Kembali</button><button id="dClose">Tutup</button></div></div>
+<aside class="drawer modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+  <div class="dh"><div><div class="eyebrow" id="dEye"></div><h2 id="dTitle"></h2><div class="sub" id="dSub"></div></div><div class="dhbtns"><button id="dClose">Tutup</button></div></div>
   <div class="db" id="dBody"></div>
 </aside>
 <div class="tip" id="tip"></div>
@@ -551,26 +571,24 @@ function drawDonut(id, parts, kind="status", big, small="selesai"){
     </div>`;
 }
 // ---------- Drawer & tooltip ----------
-let drawerStack = [], curDraw = null;
-function openDrawer(eye, title, sub, body, noPush){
-  if (!noPush && curDraw) drawerStack.push(curDraw);
-  curDraw = {eye, title, sub, body};
-  document.getElementById("dBack").hidden = drawerStack.length === 0;
+let modalOpen = false;
+function openModal(eye, title, sub, body){
   document.getElementById("dEye").textContent = eye || "";
   document.getElementById("dTitle").textContent = title || "";
   document.getElementById("dSub").textContent = sub || "";
   document.getElementById("dBody").innerHTML = body;
-  document.getElementById("drawer").classList.add("open");
-  document.getElementById("drawer").setAttribute("aria-hidden", "false");
+  document.getElementById("modal").classList.add("open");
   document.getElementById("scrim").classList.add("open");
   document.getElementById("dBody").scrollTop = 0;
+  modalOpen = true;
+  setTimeout(() => document.getElementById("dClose").focus(), 30);
 }
-function closeDrawer(){
-  drawerStack = []; curDraw = null;
-  document.getElementById("drawer").classList.remove("open");
-  document.getElementById("drawer").setAttribute("aria-hidden", "true");
+function closeModal(){
+  document.getElementById("modal").classList.remove("open");
   document.getElementById("scrim").classList.remove("open");
+  modalOpen = false;
 }
+const closeDrawer = closeModal;
 const tipEl = document.getElementById("tip");
 document.addEventListener("mouseover", e => {
   const t = e.target.closest("[data-tip]");
@@ -582,11 +600,16 @@ document.addEventListener("mousemove", e => {
 });
 document.addEventListener("mouseout", e => { if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest("[data-tip]")) tipEl.classList.remove("on"); });
 
-function detailBio(i){
-  const p = BIO[i], rows = p.rows.filter(r => inRangeKey(monKey(r[0]))), t = bioTotals(rows);
-  const c = COLORS[i % COLORS.length];
-  const body = `
-    <div class="kvgrid">
+// ---------- Halaman detail (konten panjang) ----------
+let hist = [];
+function openPage(d){ hist.push({view: ST.view, page: ST.page}); ST.page = d; closeModal(); render(); window.scrollTo({top: 0}); }
+function backPage(){ const h = hist.pop(); ST.page = h ? h.page : null; if (h) ST.view = h.view; closeModal(); render(); }
+function goView(v){ ST.page = null; hist = []; ST.view = v; closeModal(); render(); }
+
+function bioBody(i){
+  const p = BIO[i], rows = p.rows.filter(r => inRangeKey(monKey(r[0]))), t = bioTotals(rows), c = COLORS[i % COLORS.length];
+  return `
+    <div class="kvgrid kv4">
       <div class="kv"><div class="l">Realisasi</div><div class="v">${fmtN(t.real)} kg</div></div>
       <div class="kv"><div class="l">Target</div><div class="v">${fmtN(t.target)} kg</div></div>
       <div class="kv"><div class="l">Persentase</div><div class="v">${fmtPct(t.pct)}</div></div>
@@ -594,8 +617,10 @@ function detailBio(i){
       <div class="kv"><div class="l">Delivery order</div><div class="v">${fmtN(t.do)} kg</div></div>
       <div class="kv"><div class="l">Bulan tercatat</div><div class="v">${rows.length}</div></div>
     </div>
+    <h4 class="nh">Tren realisasi</h4>
     ${spark(rows.map(r => r[3] || 0), c)}
-    <div class="tbl" style="max-height:380px"><table>
+    <h4 class="nh" style="margin-top:18px">Rincian bulanan</h4>
+    <div class="tbl"><table>
       <thead><tr><th>Bulan</th><th class="num">Target</th><th class="num">DO</th><th class="num">Realisasi</th><th class="num">%</th><th class="num">Truck</th></tr></thead>
       <tbody>${rows.map(r => `<tr>
         <td>${esc(r[0])}</td><td class="num">${fmtN(r[1])}</td><td class="num">${fmtN(r[2])}</td><td class="num">${fmtN(r[3])}</td>
@@ -603,59 +628,12 @@ function detailBio(i){
       <tfoot><tr><td>Total</td><td class="num">${fmtN(t.target)}</td><td class="num">${fmtN(t.do)}</td><td class="num">${fmtN(t.real)}</td><td class="num">${fmtPct(t.pct)}</td><td class="num">${fmtN(t.truck)}</td></tr></tfoot>
     </table></div>
     ${p.notes && p.notes.length ? `<div class="notes">${p.notes.map(n => `<div>• ${esc(n)}</div>`).join("")}</div>` : ""}`;
-  openDrawer("Biomassa · " + p.jenis, p.name, "Sumber: " + p.src + " · rentang " + ST.from + " s/d " + ST.to, body);
 }
-function detailMonth(m){
-  const bv = bioView();
-  const rows = bv.map(b => ({b, r: b.rows.find(x => x[0] === m)})).filter(x => x.r);
-  const tot = {t: sum(rows.map(x => x.r[3] || 0)), tg: sum(rows.map(x => x.r[1] || 0))};
-  const body = `
-    <div class="kvgrid">
-      <div class="kv"><div class="l">Total realisasi</div><div class="v">${fmtN(tot.t)} kg</div></div>
-      <div class="kv"><div class="l">Total target</div><div class="v">${fmtN(tot.tg)} kg</div></div>
-    </div>
-    <div class="tbl"><table>
-      <thead><tr><th>PLTU</th><th class="num">Target</th><th class="num">DO</th><th class="num">Realisasi</th><th class="num">%</th><th class="num">Truck</th></tr></thead>
-      <tbody>${rows.map(({b, r}) => `<tr class="clickable" data-action="bio" data-i="${b.i}"><td><span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${b.color};margin-right:8px"></span>${esc(b.p.name)}</td>
-        <td class="num">${fmtN(r[1])}</td><td class="num">${fmtN(r[2])}</td><td class="num">${fmtN(r[3])}</td>
-        <td class="num"><span class="pill ${tone(pctOf(r[3], r[1]))}">${fmtPct(pctOf(r[3], r[1]))}</span></td><td class="num">${fmtN(r[4])}</td></tr>`).join("") || `<tr><td colspan="6" class="empty">Tidak ada data</td></tr>`}</tbody>
-    </table></div>`;
-  openDrawer("Bulan", m, "Klik baris PLTU untuk melihat detailnya", body);
-}
-function detailKpi(k){
-  const bv = bioView();
-  if (k.startsWith("bio-")){
-    const rows = bv.map(b => ({b, t: b.t}));
-    const col = {real:"Realisasi (kg)", target:"Target (kg)", pct:"Persentase", truck:"Truck"}[k.slice(4)] || "Nilai";
-    const key = k.slice(4);
-    const body = `<div class="tbl"><table>
-      <thead><tr><th>PLTU</th><th class="num">${esc(col)}</th><th class="num">Realisasi</th><th class="num">Target</th></tr></thead>
-      <tbody>${rows.map(({b, t}) => `<tr class="clickable" data-action="bio" data-i="${b.i}"><td>${esc(b.p.name)}</td>
-        <td class="num"><b>${key === "pct" ? fmtPct(t.pct) : fmtN(key === "target" ? t.target : key === "truck" ? t.truck : t.real)}</b></td>
-        <td class="num">${fmtN(t.real)}</td><td class="num">${fmtN(t.target)}</td></tr>`).join("")}</tbody></table></div>`;
-    openDrawer("Ringkasan biomassa", col, "Rentang " + ST.from + " s/d " + ST.to, body);
-    return;
-  }
-  const lines = pengLines();
-  const kon = lines.filter(x => x.k);
-  const map = {
-    "peng-total": {t:"Total pengadaan", s:"Semua pengadaan pada rentang", rows: lines},
-    "peng-kontrak": {t:"Kontrak / mitra", s:"Baris kontrak pada rentang", rows: kon},
-    "peng-nilai": {t:"Total nilai kontrak", s:"Diurutkan dari nilai tertinggi", rows: kon.slice().sort((a,b)=>(b.k.nilai||0)-(a.k.nilai||0))},
-    "peng-rab": {t:"Total nilai RAB", s:"Diurutkan dari RAB tertinggi", rows: lines.slice().sort((a,b)=>(b.p.rab||0)-(a.p.rab||0))},
-    "peng-done": {t:"Dokumen Done", s:"Kontrak yang dokumen penawarannya Done", rows: kon.filter(x => x.k.done)}
-  }[k] || {t:k, s:"", rows: []};
-  const body = `<div class="tbl"><table>
-    <thead><tr><th>No BA</th><th>Nama pengadaan</th><th>Mitra</th><th class="num">Nilai kontrak</th><th class="num">RAB</th></tr></thead>
-    <tbody>${map.rows.slice(0, 300).map(({p, k}) => `<tr class="clickable" data-action="peng" data-id="${esc(p.id)}"><td>${esc(p.id)}</td><td>${esc(p.nama)}</td><td>${esc(k ? (k.mitra || "-") : "-")}</td><td class="num">${fmtRp(k ? k.nilai : null)}</td><td class="num">${fmtRp(p.rab)}</td></tr>`).join("") || `<tr><td colspan="5" class="empty">Tidak ada data</td></tr>`}</tbody></table></div>
-    <div class="hint">${map.rows.length} baris${map.rows.length > 300 ? " (300 pertama ditampilkan)" : ""}</div>`;
-  openDrawer("Pengadaan", map.t, map.s, body);
-}
-function detailPeng(id){
+function pengBody(id){
   const p = PENG.find(x => x.id === id);
-  if (!p) return;
-  const body = `
-    <div class="kvgrid">
+  if (!p) return '<div class="empty">Data tidak ditemukan</div>';
+  return `
+    <div class="kvgrid kv4">
       <div class="kv"><div class="l">No BA</div><div class="v">${esc(p.id)}</div></div>
       <div class="kv"><div class="l">Jenis</div><div class="v">${esc(p.jenis || "-")}</div></div>
       <div class="kv"><div class="l">Metode</div><div class="v">${esc(p.metode || "-")}</div></div>
@@ -663,29 +641,91 @@ function detailPeng(id){
       <div class="kv"><div class="l">Nilai RAB</div><div class="v">${fmtRp(p.rab)}</div></div>
       <div class="kv"><div class="l">Jumlah kontrak</div><div class="v">${p.kontrak.length}</div></div>
     </div>
+    <h4 class="nh">Kontrak</h4>
     <div class="tbl"><table>
       <thead><tr><th>No kontrak</th><th>Mitra</th><th>Tanggal</th><th class="num">Nilai</th><th>Dokumen</th></tr></thead>
       <tbody>${p.kontrak.map(k => `<tr><td>${esc(k.nokontrak || "-")}</td><td>${esc(k.mitra || "-")}</td><td>${esc(k.tgl || "-")}</td><td class="num">${fmtRp(k.nilai)}</td><td>${k.done ? '<span class="pill ok">Done</span>' : '<span class="pill pend">Belum</span>'}</td></tr>`).join("") || `<tr><td colspan="5" class="empty">Belum ada kontrak</td></tr>`}</tbody>
     </table></div>
     ${p.kontrak.some(k => k.ket) ? `<div class="notes">${p.kontrak.filter(k => k.ket).map(k => `<div>• ${esc(k.ket)}</div>`).join("")}</div>` : ""}`;
-  openDrawer("Pengadaan · " + (p.metode || ""), p.nama, "No BA " + p.id, body);
+}
+function listRows(p){
+  const lines = pengLines();
+  if (p.src === "status") return lines.filter(x => x.k && (p.key === "done" ? x.k.done : !x.k.done));
+  return ({
+    "peng-total": lines,
+    "peng-kontrak": lines.filter(x => x.k),
+    "peng-nilai": lines.filter(x => x.k).slice().sort((a, b) => (b.k.nilai || 0) - (a.k.nilai || 0)),
+    "peng-rab": lines.slice().sort((a, b) => (b.p.rab || 0) - (a.p.rab || 0)),
+    "peng-done": lines.filter(x => x.k && x.k.done)
+  })[p.key] || [];
+}
+const LIST_TITLE = {"peng-total":"Total pengadaan","peng-kontrak":"Kontrak / mitra","peng-nilai":"Total nilai kontrak","peng-rab":"Total nilai RAB","peng-done":"Dokumen Done"};
+function listTable(rows){
+  return `<div class="tbl"><table>
+    <thead><tr><th>No BA</th><th>Nama pengadaan</th><th>Mitra</th><th>Tanggal</th><th class="num">Nilai kontrak</th><th class="num">RAB</th></tr></thead>
+    <tbody>${rows.map(({p, k}) => `<tr class="clickable" data-action="peng" data-id="${esc(p.id)}"><td>${esc(p.id)}</td><td>${esc(p.nama)}</td><td>${esc(k ? (k.mitra || "-") : "-")}</td><td>${esc(k ? (k.tgl || "-") : "-")}</td><td class="num">${fmtRp(k ? k.nilai : null)}</td><td class="num">${fmtRp(p.rab)}</td></tr>`).join("") || `<tr><td colspan="6" class="empty">Tidak ada data pada rentang ini</td></tr>`}</tbody>
+  </table></div>`;
+}
+function pageInfo(p){
+  if (p.t === "bio"){
+    const b = BIO[p.i];
+    return {eye: "Biomassa · " + b.jenis, title: b.name, crumb: "Biomassa / " + b.name, body: `<section class="panel accent-gold pagebody">${bioBody(p.i)}</section>`};
+  }
+  if (p.t === "peng"){
+    const pg = PENG.find(x => x.id === p.id);
+    return {eye: "Pengadaan · " + (pg && pg.metode ? pg.metode : ""), title: pg ? pg.nama : "Pengadaan", crumb: "Pengadaan / No BA " + p.id, body: `<section class="panel accent-blue pagebody">${pengBody(p.id)}</section>`};
+  }
+  const rows = listRows(p);
+  const title = p.src === "status" ? (p.key === "done" ? "Dokumen Done" : "Belum Done") : LIST_TITLE[p.key];
+  return {eye: "Pengadaan", title, crumb: "Pengadaan / " + title, body: `<section class="panel pagebody"><div class="ps">${rows.length} baris · rentang ${esc(ST.from)} s/d ${esc(ST.to)}</div>${listTable(rows)}</section>`};
+}
+function renderPageView(){
+  const info = pageInfo(ST.page);
+  document.getElementById("eyebrow").textContent = info.eye;
+  document.getElementById("title").textContent = info.title;
+  document.getElementById("sortSel").style.display = "none";
+  renderNavCounts();
+  document.getElementById("view").innerHTML = `
+    <div class="pagehead"><button class="btn-back" data-action="back">&larr; Kembali</button><span class="crumb">${esc(info.crumb)}</span></div>
+    ${info.body}`;
 }
 
+// ---------- Pop-up tengah (konten singkat) ----------
+function detailBio(i){ openPage({t: "bio", i}); }
+function detailPeng(id){ openPage({t: "peng", id}); }
+function detailMonth(m){
+  const bv = bioView();
+  const rows = bv.map(b => ({b, r: b.rows.find(x => x[0] === m)})).filter(x => x.r);
+  const tot = {t: sum(rows.map(x => x.r[3] || 0)), tg: sum(rows.map(x => x.r[1] || 0))};
+  openModal("Bulan", m, "Klik PLTU untuk membuka halaman detailnya", `
+    <div class="kvgrid">
+      <div class="kv"><div class="l">Total realisasi</div><div class="v">${fmtN(tot.t)} kg</div></div>
+      <div class="kv"><div class="l">Total target</div><div class="v">${fmtN(tot.tg)} kg</div></div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>PLTU</th><th class="num">Realisasi</th><th class="num">%</th></tr></thead>
+      <tbody>${rows.map(({b, r}) => `<tr class="clickable" data-action="bio" data-i="${b.i}"><td><span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${b.color};margin-right:8px"></span>${esc(b.p.name)}</td>
+        <td class="num">${fmtN(r[3])}</td>
+        <td class="num"><span class="pill ${tone(pctOf(r[3], r[1]))}">${fmtPct(pctOf(r[3], r[1]))}</span></td></tr>`).join("") || `<tr><td colspan="3" class="empty">Tidak ada data</td></tr>`}</tbody>
+    </table></div>`);
+}
+function detailKpi(k){
+  if (k.startsWith("bio-")){
+    const bv = bioView(), key = k.slice(4);
+    const col = {real:"Realisasi (kg)", target:"Target (kg)", pct:"Persentase", truck:"Truck"}[key] || "Nilai";
+    openModal("Ringkasan biomassa", col, "Rentang " + ST.from + " s/d " + ST.to, `<div class="tbl"><table>
+      <thead><tr><th>PLTU</th><th class="num">${esc(col)}</th><th class="num">Realisasi</th><th class="num">Target</th></tr></thead>
+      <tbody>${bv.map(b => `<tr class="clickable" data-action="bio" data-i="${b.i}"><td>${esc(b.p.name)}</td>
+        <td class="num"><b>${key === "pct" ? fmtPct(b.t.pct) : fmtN(key === "target" ? b.t.target : key === "truck" ? b.t.truck : b.t.real)}</b></td>
+        <td class="num">${fmtN(b.t.real)}</td><td class="num">${fmtN(b.t.target)}</td></tr>`).join("")}</tbody></table></div>`);
+    return;
+  }
+  openPage({t: "list", src: "kpi", key: k});
+}
 // ---------- Detail donut ----------
 function detailDonut(kind, key){
   if (kind === "bio") return detailBio(+key);
-  const kon = pengLines().filter(x => x.k && (key === "done" ? x.k.done : !x.k.done));
-  const body = `
-    <div class="kvgrid">
-      <div class="kv"><div class="l">Jumlah kontrak</div><div class="v">${kon.length}</div></div>
-      <div class="kv"><div class="l">Total nilai</div><div class="v">${fmtB(sum(kon.map(x => x.k.nilai)))}</div></div>
-    </div>
-    <div class="tbl"><table>
-      <thead><tr><th>No BA</th><th>Nama pengadaan</th><th>Mitra</th><th class="num">Nilai</th></tr></thead>
-      <tbody>${kon.slice(0, 300).map(({p, k}) => `<tr class="clickable" data-action="peng" data-id="${esc(p.id)}"><td>${esc(p.id)}</td><td>${esc(p.nama)}</td><td>${esc(k.mitra || "-")}</td><td class="num">${fmtRp(k.nilai)}</td></tr>`).join("") || `<tr><td colspan="4" class="empty">Tidak ada kontrak</td></tr>`}</tbody>
-    </table></div>
-    <div class="actions"><button class="btn-solid" data-action="applyStatus" data-v="${key === "done" ? "done" : "pend"}">Terapkan filter ke tabel</button></div>`;
-  openDrawer("Status dokumen", key === "done" ? "Dokumen Done" : "Belum Done", `Rentang ${ST.from} s/d ${ST.to}`, body);
+  openPage({t: "list", src: "status", key});
 }
 function drawBioDonut(bv){
   const parts = bv.filter(b => b.t.real > 0).map(b => ({key: String(b.i), label: b.p.name, value: b.t.real, color: b.color}));
@@ -718,7 +758,7 @@ function openNotif(){
     <div class="nstate" id="nState">${n.on ? "Aktif. Pemeriksaan tiap 10 menit." : "Nonaktif."}</div>
     <h4 class="nh">Peringatan saat ini (${al.length})</h4>
     <div class="nlist">${al.map(a => `<button class="nitem ${a.sev}" ${a.act}><span class="ndot"></span><span><b>${esc(a.title)}</b><small>${esc(a.desc)}</small></span></button>`).join("") || `<div class="empty">Tidak ada peringatan pada rentang ini. Semua aman.</div>`}</div>`;
-  openDrawer("Notifikasi", "Pusat notifikasi", `${al.length} peringatan aktif`, body);
+  openModal("Notifikasi", "Pusat notifikasi", `${al.length} peringatan aktif`, body);
 }
 function checkNotifs(){
   if (!ST.role) return;
@@ -855,6 +895,9 @@ function renderPengadaan(el){
 
 // ---------- Kontrol utama ----------
 function render(){
+  const pg = !!ST.page;
+  document.querySelector(".toolbar .search").style.display = pg ? "none" : "";
+  if (pg){ renderPageView(); queueSave(); updateBell(alerts().length); return; }
   document.getElementById("eyebrow").textContent = EYEBROW[ST.view];
   document.getElementById("title").textContent = TITLE[ST.view];
   document.getElementById("gq").placeholder = ST.view === "ringkasan" ? "Cari PLTU, pengadaan, mitra, nomor kontrak… (tekan /)" : "Cari PLTU, pengadaan, mitra, nomor kontrak… (tekan /)";
@@ -971,6 +1014,7 @@ function enterApp(role){
   document.getElementById("roleLabel").textContent = ROLE_NAME[ST.role];
   document.getElementById("asMin").textContent = AUTOSAVE_MIN;
   ST.from = MONTHS[0]; ST.to = MONTHS[MONTHS.length - 1];
+  ST.page = null; hist = [];
   loadState();
   if (!MENUS[ST.role].includes(ST.view)) ST.view = MENUS[ST.role][0];
   buildNav();
@@ -1001,18 +1045,18 @@ document.getElementById("logout").addEventListener("click", () => {
 // ---------- Event delegation ----------
 document.addEventListener("click", e => {
   if (e.target.id === "dClose" || e.target.id === "scrim") { closeDrawer(); return; }
-  if (e.target.id === "dBack") { if (drawerStack.length) { const p = drawerStack.pop(); openDrawer(p.eye, p.title, p.sub, p.body, true); } return; }
   const a = e.target.closest("[data-action]");
   if (!a || !ST.role) return;
   const act = a.dataset.action;
-  if (act === "nav"){ ST.view = a.dataset.v; closeDrawer(); render(); }
+  if (act === "nav"){ goView(a.dataset.v); }
+  else if (act === "back") backPage();
   else if (act === "bio") detailBio(+a.dataset.i);
   else if (act === "kpi") detailKpi(a.dataset.kpi);
   else if (act === "month") detailMonth(a.dataset.m);
   else if (act === "peng") detailPeng(a.dataset.id);
-  else if (act === "setPltu"){ ST.pltuF = a.dataset.v; ST.statusF = ST.statusF; ST.view = "pengadaan"; closeDrawer(); render(); }
+  else if (act === "setPltu"){ ST.pltuF = a.dataset.v; goView("pengadaan"); }
   else if (act === "donut") detailDonut(a.dataset.k, a.dataset.v);
-  else if (act === "applyStatus"){ ST.statusF = a.dataset.v; ST.view = "pengadaan"; closeDrawer(); render(); }
+  else if (act === "applyStatus"){ ST.statusF = a.dataset.v; goView("pengadaan"); }
   else if (act === "bell") openNotif();
   else if (act === "sortcol"){
     const key = a.dataset.key;
