@@ -376,6 +376,13 @@ body.sb-hidden .sbtoggle span:nth-child(3){transform:translateY(-6px) rotate(-45
 /* ---------- v6.4 pop-up lebih lebar ---------- */
 .modal.drawer{width:min(880px,calc(100% - 32px))}
 @media (max-width:700px){.modal.drawer{width:calc(100% - 20px)}}
+
+/* ---------- v6.5 pop-up samping (dipakai untuk Bulan dan Ringkasan KPI) ---------- */
+.modal.drawer.side{top:0;left:auto;right:0;bottom:0;width:min(600px,100%);max-height:none;border-radius:0;transform:translateX(105%);box-shadow:-30px 0 60px -30px rgba(43,29,18,.5)}
+.modal.drawer.side.open{transform:none;opacity:1;visibility:visible}
+.modal.drawer.side .dh{border-radius:0}
+.modal.drawer.side .db{padding:20px 24px 24px}
+@media (max-width:700px){.modal.drawer.side{width:100%}}
 </style>
 </head>
 <body>
@@ -602,11 +609,12 @@ function drawDonut(id, parts, kind="status", big, small="selesai"){
 }
 // ---------- Drawer & tooltip ----------
 let modalOpen = false;
-function openModal(eye, title, sub, body){
+function openModal(eye, title, sub, body, side){
   document.getElementById("dEye").textContent = eye || "";
   document.getElementById("dTitle").textContent = title || "";
   document.getElementById("dSub").textContent = sub || "";
   document.getElementById("dBody").innerHTML = body;
+  document.getElementById("modal").classList.toggle("side", !!side);
   document.getElementById("modal").classList.add("open");
   document.getElementById("scrim").classList.add("open");
   document.getElementById("dBody").scrollTop = 0;
@@ -619,6 +627,7 @@ function closeModal(){
   modalOpen = false;
 }
 const closeDrawer = closeModal;
+function openSide(eye, title, sub, body){ openModal(eye, title, sub, body, true); }
 const tipEl = document.getElementById("tip");
 document.addEventListener("mouseover", e => {
   const t = e.target.closest("[data-tip]");
@@ -727,7 +736,7 @@ function detailMonth(m){
   const bv = bioView();
   const rows = bv.map(b => ({b, r: b.rows.find(x => x[0] === m)})).filter(x => x.r);
   const tot = {t: sum(rows.map(x => x.r[3] || 0)), tg: sum(rows.map(x => x.r[1] || 0))};
-  openModal("Bulan", m, "Klik PLTU untuk membuka halaman detailnya", `
+  openSide("Bulan", m, "Klik PLTU untuk membuka halaman detailnya", `
     <div class="kvgrid">
       <div class="kv"><div class="l">Total realisasi</div><div class="v">${fmtN(tot.t)} kg</div></div>
       <div class="kv"><div class="l">Total target</div><div class="v">${fmtN(tot.tg)} kg</div></div>
@@ -743,7 +752,7 @@ function detailKpi(k){
   if (k.startsWith("bio-")){
     const bv = bioView(), key = k.slice(4);
     const col = {real:"Realisasi (kg)", target:"Target (kg)", pct:"Persentase", truck:"Truck"}[key] || "Nilai";
-    openModal("Ringkasan biomassa", col, "Rentang " + ST.from + " s/d " + ST.to, `<div class="tbl"><table>
+    openSide("Ringkasan biomassa", col, "Rentang " + ST.from + " s/d " + ST.to, `<div class="tbl"><table>
       <thead><tr><th>PLTU</th><th class="num">${esc(col)}</th><th class="num">Realisasi</th><th class="num">Target</th></tr></thead>
       <tbody>${bv.map(b => `<tr class="clickable" data-action="bio" data-i="${b.i}"><td>${esc(b.p.name)}</td>
         <td class="num"><b>${key === "pct" ? fmtPct(b.t.pct) : fmtN(key === "target" ? b.t.target : key === "truck" ? b.t.truck : b.t.real)}</b></td>
