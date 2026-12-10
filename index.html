@@ -73,8 +73,9 @@ footer{color:var(--muted);font-size:12px;padding:10px 28px 28px;max-width:1400px
 <div id="login">
   <form class="lbox" id="loginForm">
     <h1>Dashboard PLN EPI Investasi 2026</h1>
-    <p>Masukkan password sesuai role kamu.</p>
-    <input type="password" id="pw" placeholder="Password" autocomplete="off" required>
+    <p>Masukkan ID dan password sesuai role kamu.</p>
+    <input type="text" id="uid" placeholder="ID (superadmin / admin / guest)" autocomplete="username" required>
+    <input type="password" id="pw" placeholder="Password" autocomplete="current-password" required>
     <button type="submit">Masuk</button>
     <div class="err" id="err"></div>
   </form>
@@ -143,9 +144,10 @@ function bioTotals(p){
 // ---------- Login ----------
 document.getElementById("loginForm").addEventListener("submit", async e => {
   e.preventDefault();
+  const uid = document.getElementById("uid").value.trim().toLowerCase();
   const h = await sha256(document.getElementById("pw").value);
-  const found = Object.keys(APP.hash).find(r => APP.hash[r] === h);
-  if (!found) { document.getElementById("err").textContent = "Password salah."; return; }
+  const found = (uid in APP.hash && APP.hash[uid] === h) ? uid : null;
+  if (!found) { document.getElementById("err").textContent = "ID atau password salah."; return; }
   role = found;
   document.getElementById("err").textContent = "";
   document.getElementById("pw").value = "";
