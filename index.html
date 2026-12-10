@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
 <title>Dashboard PLN EPI Investasi 2026</title>
 <style>
 :root{
@@ -164,6 +165,30 @@ td .sub{color:var(--mute);font-size:12px;margin-top:2px}
   footer{padding:8px 16px 24px}
 }
 
+
+/* ---- polish v3 ---- */
+body{font-size:14px}
+.page-title{background:linear-gradient(120deg,var(--bark3),var(--bark));padding:24px 28px}
+.page-title::after{display:none}
+.page-title h2{font-size:22px}
+.kpis{display:grid;gap:14px;margin-bottom:22px}
+.kpis.c5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.kpis.c6{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:1200px){.kpis.c5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.kpis.c5,.kpis.c6,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{padding:18px 20px}
+.kpi .v{font-size:24px}
+.kpi .l{font-size:12.5px}
+.panel{padding:20px 22px}
+.panel h3{font-size:15px;margin-bottom:16px}
+.bar{grid-template-columns:minmax(140px,220px) 1fr minmax(120px,auto);margin:12px 0}
+.bar .t{height:8px}
+.bar .t i{background:var(--moss)}
+.bar .n{font-weight:600;color:var(--ink)}
+.pl{padding:20px}
+.pl .big{font-size:24px}
+.prog{height:6px}
+.grid2{gap:20px}
 </style>
 </head>
 <body>
@@ -329,7 +354,7 @@ function renderRingkasan(el){
   const kontrakAll = PENG.flatMap(p => p.kontrak);
   el.innerHTML = `
     <div class="page-title"><div><h2>Ringkasan keseluruhan</h2><p>Biomassa dan pengadaan dalam satu pandangan</p></div></div>
-    <section class="kpis">
+    <section class="kpis c5">
       <div class="kpi"><div class="l">Realisasi biomassa</div><div class="v">${fmtN(realAll)} kg</div></div>
       <div class="kpi y"><div class="l">Target biomassa</div><div class="v">${fmtN(targetAll)} kg</div></div>
       <div class="kpi b"><div class="l">Realisasi / target</div><div class="v">${fmtPct(pctOf(realAll, targetAll))}</div></div>
@@ -342,7 +367,7 @@ function renderRingkasan(el){
     </section>`;
   bars("rBio", BIO.map((p, i) => ({label: p.name, value: bt[i].real, text: fmtN(bt[i].real) + " kg"})));
   const pm = {};
-  PENG.forEach(p => { const k = p.pltu || "Belum diisi"; pm[k] = (pm[k] || 0) + sum(p.kontrak.map(x => x.nilai)); });
+  PENG.forEach(p => { const k = p.pltu || "Tanpa PLTU"; pm[k] = (pm[k] || 0) + sum(p.kontrak.map(x => x.nilai)); });
   bars("rPeng", Object.entries(pm).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({label: k, value: v, text: fmtB(v)})));
 }
 
@@ -353,7 +378,7 @@ function renderBiomassa(el){
   const targetAll = sum(bt.map(b => b.target || 0));
   el.innerHTML = `
     <div class="page-title"><div><h2>Biomassa</h2><p>Realisasi pasokan per PLTU. Klik kartu untuk melihat detail bulanan.</p></div></div>
-    <section class="kpis">
+    <section class="kpis c5">
       <div class="kpi"><div class="l">Realisasi</div><div class="v">${fmtN(realAll)} kg</div></div>
       <div class="kpi y"><div class="l">Target</div><div class="v">${fmtN(targetAll)} kg</div></div>
       <div class="kpi b"><div class="l">Realisasi / target</div><div class="v">${fmtPct(pctOf(realAll, targetAll))}</div></div>
@@ -405,10 +430,10 @@ function renderPengadaan(el){
   const kontrakAll = PENG.flatMap(p => p.kontrak);
   const lines = [];
   PENG.forEach(p => { if (!p.kontrak.length) lines.push({p, k: null}); else p.kontrak.forEach(k => lines.push({p, k})); });
-  const pltuKeys = [...new Set(PENG.map(p => p.pltu || "Belum diisi"))].sort();
+  const pltuKeys = [...new Set(PENG.map(p => p.pltu || "Tanpa PLTU"))].sort();
   el.innerHTML = `
     <div class="page-title"><div><h2>Pengadaan</h2><p>Daftar pengadaan, mitra, dan kontrak PT PLN EPI Investasi 2026</p></div></div>
-    <section class="kpis">
+    <section class="kpis c6">
       <div class="kpi"><div class="l">Total pengadaan</div><div class="v">${PENG.length}</div></div>
       <div class="kpi"><div class="l">Sudah ada kontrak</div><div class="v">${PENG.filter(p => p.kontrak.length).length}</div></div>
       <div class="kpi b"><div class="l">Kontrak / mitra</div><div class="v">${kontrakAll.length}</div></div>
@@ -445,13 +470,13 @@ function renderPengadaan(el){
 
   const pm = {};
   PENG.forEach(p => {
-    const k = p.pltu || "Belum diisi";
+    const k = p.pltu || "Tanpa PLTU";
     pm[k] = pm[k] || {v: 0, n: 0};
     pm[k].n++; pm[k].v += sum(p.kontrak.map(x => x.nilai));
   });
   bars("pPltu", Object.entries(pm).sort((a, b) => b[1].v - a[1].v).map(([k, o]) => ({label: `${k} (${o.n})`, value: o.v, text: fmtB(o.v)})));
   const mm = {};
-  PENG.forEach(p => { const k = p.metode || "Belum diisi"; mm[k] = (mm[k] || 0) + 1; });
+  PENG.forEach(p => { const k = p.metode || "Tanpa PLTU"; mm[k] = (mm[k] || 0) + 1; });
   bars("pMetode", Object.entries(mm).sort((a, b) => b[1] - a[1]).map(([k, n]) => ({label: k, value: n, text: n + " pengadaan"})));
 
   function renderTable(){
@@ -463,7 +488,7 @@ function renderPengadaan(el){
       if (q && !hay.includes(q)) return false;
       if (st === "done" && !(k && k.done)) return false;
       if (st === "pend" && (k && k.done)) return false;
-      if (pl && (p.pltu || "Belum diisi") !== pl) return false;
+      if (pl && (p.pltu || "Tanpa PLTU") !== pl) return false;
       return true;
     });
     document.getElementById("tb").innerHTML = rows.length ? rows.map(({p, k}) => `
