@@ -383,6 +383,12 @@ body.sb-hidden .sbtoggle span:nth-child(3){transform:translateY(-6px) rotate(-45
 .modal.drawer.side .dh{border-radius:0}
 .modal.drawer.side .db{padding:20px 24px 24px}
 @media (max-width:700px){.modal.drawer.side{width:100%}}
+
+/* ---------- v6.8 ukuran panel samping sesuai isi ---------- */
+.modal.drawer.side.sz-s{width:min(460px,100%)}
+.modal.drawer.side.sz-m{width:min(780px,100%)}
+.modal.drawer.side.sz-l{width:min(1120px,100%)}
+@media (max-width:700px){.modal.drawer.side.sz-s,.modal.drawer.side.sz-m,.modal.drawer.side.sz-l{width:100%}}
 </style>
 </head>
 <body>
@@ -627,7 +633,13 @@ function closeModal(){
   modalOpen = false;
 }
 const closeDrawer = closeModal;
-function openSide(eye, title, sub, body){ openModal(eye, title, sub, body, true); }
+function openSide(eye, title, sub, body, size = "m"){
+  openModal(eye, title, sub, body, true);
+  const m = document.getElementById("modal");
+  m.classList.remove("sz-s", "sz-m", "sz-l");
+  m.classList.add("sz-" + size);
+}
+function openSmall(eye, title, sub, body){ openSide(eye, title, sub, body, "s"); }
 const tipEl = document.getElementById("tip");
 document.addEventListener("mouseover", e => {
   const t = e.target.closest("[data-tip]");
@@ -641,7 +653,7 @@ document.addEventListener("mouseout", e => { if (!e.relatedTarget || !e.relatedT
 
 // ---------- Halaman detail (konten panjang) ----------
 let hist = [];
-function openPage(d){ const info = pageInfo(d); openSide(info.eye, info.title, info.crumb, info.body); }
+function openPage(d){ const info = pageInfo(d); openSide(info.eye, info.title, info.crumb, info.body, info.size); }
 function backPage(){ const h = hist.pop(); ST.page = h ? h.page : null; if (h) ST.view = h.view; closeModal(); render(); }
 function goView(v){ ST.page = null; hist = []; ST.view = v; closeModal(); render(); }
 
@@ -708,15 +720,15 @@ function listTable(rows){
 function pageInfo(p){
   if (p.t === "bio"){
     const b = BIO[p.i];
-    return {eye: "Biomassa · " + b.jenis, title: b.name, crumb: "Biomassa / " + b.name, body: `<section class="panel accent-gold pagebody">${bioBody(p.i)}</section>`};
+    return {eye: "Biomassa · " + b.jenis, title: b.name, crumb: "Biomassa / " + b.name, size: "m", body: `<section class="panel accent-gold pagebody">${bioBody(p.i)}</section>`};
   }
   if (p.t === "peng"){
     const pg = PENG.find(x => x.id === p.id);
-    return {eye: "Pengadaan · " + (pg && pg.metode ? pg.metode : ""), title: pg ? pg.nama : "Pengadaan", crumb: "Pengadaan / No BA " + p.id, body: `<section class="panel accent-blue pagebody">${pengBody(p.id)}</section>`};
+    return {eye: "Pengadaan · " + (pg && pg.metode ? pg.metode : ""), title: pg ? pg.nama : "Pengadaan", crumb: "Pengadaan / No BA " + p.id, size: "m", body: `<section class="panel accent-blue pagebody">${pengBody(p.id)}</section>`};
   }
   const rows = listRows(p);
   const title = p.src === "status" ? (p.key === "done" ? "Dokumen Done" : "Belum Done") : LIST_TITLE[p.key];
-  return {eye: "Pengadaan", title, crumb: "Pengadaan / " + title, body: `<section class="panel pagebody"><div class="ps">${rows.length} baris · rentang ${esc(ST.from)} s/d ${esc(ST.to)}</div>${listTable(rows)}</section>`};
+  return {eye: "Pengadaan", title, crumb: "Pengadaan / " + title, size: "l", body: `<section class="panel pagebody"><div class="ps">${rows.length} baris · rentang ${esc(ST.from)} s/d ${esc(ST.to)}</div>${listTable(rows)}</section>`};
 }
 function renderPageView(){
   const info = pageInfo(ST.page);
@@ -736,7 +748,7 @@ function detailMonth(m){
   const bv = bioView();
   const rows = bv.map(b => ({b, r: b.rows.find(x => x[0] === m)})).filter(x => x.r);
   const tot = {t: sum(rows.map(x => x.r[3] || 0)), tg: sum(rows.map(x => x.r[1] || 0))};
-  openSide("Bulan", m, "Klik PLTU untuk membuka halaman detailnya", `
+  openSmall("Bulan", m, "Klik PLTU untuk membuka halaman detailnya", `
     <div class="kvgrid">
       <div class="kv"><div class="l">Total realisasi</div><div class="v">${fmtN(tot.t)} kg</div></div>
       <div class="kv"><div class="l">Total target</div><div class="v">${fmtN(tot.tg)} kg</div></div>
@@ -752,7 +764,7 @@ function detailKpi(k){
   if (k.startsWith("bio-")){
     const bv = bioView(), key = k.slice(4);
     const col = {real:"Realisasi (kg)", target:"Target (kg)", pct:"Persentase", truck:"Truck"}[key] || "Nilai";
-    openSide("Ringkasan biomassa", col, "Rentang " + ST.from + " s/d " + ST.to, `<div class="tbl"><table>
+    openSmall("Ringkasan biomassa", col, "Rentang " + ST.from + " s/d " + ST.to, `<div class="tbl"><table>
       <thead><tr><th>PLTU</th><th class="num">${esc(col)}</th><th class="num">Realisasi</th><th class="num">Target</th></tr></thead>
       <tbody>${bv.map(b => `<tr class="clickable" data-action="bio" data-i="${b.i}"><td>${esc(b.p.name)}</td>
         <td class="num"><b>${key === "pct" ? fmtPct(b.t.pct) : fmtN(key === "target" ? b.t.target : key === "truck" ? b.t.truck : b.t.real)}</b></td>
