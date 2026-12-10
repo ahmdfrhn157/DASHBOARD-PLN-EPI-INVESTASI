@@ -197,6 +197,8 @@ tfoot td{font-weight:700;background:var(--card2)}
 /* tooltip */
 .tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;padding:7px 11px;border-radius:9px;font-size:12px;opacity:0;transform:translate(-50%,calc(-100% - 12px));transition:opacity .1s;z-index:70;white-space:nowrap;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
 .tip.on{opacity:1}
+.tip{white-space:pre-line;text-align:left;line-height:1.5;font-variant-numeric:tabular-nums}
+.tip::first-line{font-weight:700}
 
 @media(max-width:900px){
   .sidebar{position:static;width:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px 16px;gap:10px}
@@ -350,6 +352,10 @@ th{padding:11px 12px}
 .pl .head .pill{font-size:15px;font-weight:800;padding:6px 13px;letter-spacing:-.01em}
 .pill{font-size:12.5px;padding:4px 11px}
 .kpi .v{font-variant-numeric:tabular-nums}
+/* ---------- v6.2 hover angka grafik ---------- */
+.spark svg .col{cursor:crosshair}
+.spark svg .col:hover{fill:rgba(43,29,18,.08)}
+.bar{position:relative}
 </style>
 </head>
 <body>
@@ -507,12 +513,14 @@ function linesView(){
 }
 
 // ---------- Komponen gambar ----------
-function spark(values, color){
+function spark(values, color, labels = []){
   const max = Math.max(...values, 1), n = values.length, W = 300, H = 44, pad = 4;
   const pts = values.map((v, i) => [pad + i * (W - 2 * pad) / Math.max(1, n - 1), H - pad - (v / max) * (H - 2 * pad)]);
   const line = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
   const area = line + ` L${pts[n - 1][0].toFixed(1)} ${H} L${pts[0][0].toFixed(1)} ${H} Z`;
-  return `<div class="spark"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${area}" fill="${color}" opacity=".15"/><path d="${line}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg></div>`;
+  const cw = n ? W / n : W;
+  const hits = values.map((v, i) => `<rect class="col" x="${(i * cw).toFixed(1)}" y="0" width="${cw.toFixed(1)}" height="${H}" fill="transparent" data-tip="${esc((labels[i] || "") + ": " + fmtN(v) + " kg")}"/>`).join("");
+  return `<div class="spark"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${area}" fill="${color}" opacity=".15"/><path d="${line}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>${hits}</svg></div>`;
 }
 function bars(id, items){
   const max = Math.max(...items.map(i => i.value), 1);
@@ -543,7 +551,8 @@ function drawTrend(id, legendId){
       if (h > 0) svg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${s.color}"/>`;
       acc += h;
     });
-    const tip = `${lbl}: ${fmtN(totals[j])} kg`;
+    const lines = series.filter(s2 => s2.values[j] > 0).map(s2 => `${s2.name}: ${fmtN(s2.values[j])} kg`);
+    const tip = `${lbl}\nTotal: ${fmtN(totals[j])} kg` + (lines.length ? "\n" + lines.join("\n") : "\nTidak ada realisasi");
     svg += `<rect class="col" x="${(L + j * bw).toFixed(1)}" y="${T}" width="${bw.toFixed(1)}" height="${(H - T - B).toFixed(1)}" fill="transparent" data-action="month" data-m="${esc(lbl)}" data-tip="${esc(tip)}"/>`;
     if (j % Math.ceil(labels.length / 8) === 0 || labels.length <= 8)
       svg += `<text class="ax" x="${(L + j * bw + bw / 2).toFixed(1)}" y="${H - 14}" text-anchor="middle">${esc(lbl.replace(/ 20\d\d$/, ""))}</text>`;
@@ -618,7 +627,7 @@ function bioBody(i){
       <div class="kv"><div class="l">Bulan tercatat</div><div class="v">${rows.length}</div></div>
     </div>
     <h4 class="nh">Tren realisasi</h4>
-    ${spark(rows.map(r => r[3] || 0), c)}
+    ${spark(rows.map(r => r[3] || 0), c, rows.map(r => r[0]))}
     <h4 class="nh" style="margin-top:18px">Rincian bulanan</h4>
     <div class="tbl"><table>
       <thead><tr><th>Bulan</th><th class="num">Target</th><th class="num">DO</th><th class="num">Realisasi</th><th class="num">%</th><th class="num">Truck</th></tr></thead>
@@ -825,7 +834,7 @@ function renderBiomassa(el){
             <span class="pill ${tone(b.t.pct)}">${fmtPct(b.t.pct)}</span></div>
           <div class="big">${fmtN(b.t.real)}<small>kg realisasi</small></div>
           <div class="meta"><span>Target ${fmtN(b.t.target)} kg</span><span>${fmtN(b.t.truck)} truck</span></div>
-          ${spark(b.rows.map(r => r[3] || 0), b.color)}
+          ${spark(b.rows.map(r => r[3] || 0), b.color, b.rows.map(r => r[0]))}
           <div class="prog"><i class="tone-${tone(b.t.pct)}" style="width:${Math.min(100, b.t.pct || 0).toFixed(1)}%"></i></div>
         </button>`).join("") || '<div class="empty">Tidak ada PLTU yang cocok dengan pencarian</div>'}
     </section>
