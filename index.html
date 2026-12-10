@@ -108,8 +108,8 @@ footer b{color:var(--ink2)}
 .legend{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
 .legend span{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);background:var(--card2);border-radius:999px;padding:4px 10px;cursor:default}
 .legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
-.trend svg{width:100%;height:300px;display:block}
-.trend .ax{font-size:11px;fill:var(--mute)}
+.trend svg{width:100%;height:auto;aspect-ratio:920/300;display:block;overflow:visible}
+.trend .ax{font-size:11px;fill:var(--mute);font-weight:500}
 .trend .col{cursor:pointer}
 .trend .col:hover{fill:rgba(91,58,30,.05)}
 
@@ -313,6 +313,23 @@ th{padding:11px 12px}
 .drawer tbody td:first-child{font-variant-numeric:tabular-nums}
 .drawer .tbl::after{content:"";position:sticky;left:0;display:block;height:0}
 .drawer .hint{font-size:12px}
+
+/* ---------- v5.4 grafik ---------- */
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.bar .t i{transform-origin:left center;animation:grow .8s cubic-bezier(.2,.7,.2,1) both;background-image:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0));box-shadow:inset 0 -1px 0 rgba(0,0,0,.08)}
+.bar:hover .t{background:#e8dcc6}
+.bar .n{min-width:120px}
+.trend rect[rx]{transform-box:fill-box;transform-origin:bottom;animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+.trend .col:hover{fill:rgba(91,58,30,.07)}
+.trend .col{transition:fill .15s}
+.spark svg path:last-child{filter:drop-shadow(0 2px 3px rgba(43,29,18,.12))}
+.donut-wrap svg{filter:drop-shadow(0 8px 14px rgba(43,29,18,.14));overflow:visible}
+.donut-wrap svg text{font-family:inherit}
+.legend span{transition:background .15s,transform .15s}
+.legend span:hover{background:#f1e6cf;transform:translateY(-1px)}
+.legend i{box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(43,29,18,.08)}
+@media (max-width:700px){.trend svg{aspect-ratio:920/340}.bar .n{min-width:0}}
 </style>
 </head>
 <body>
@@ -493,10 +510,10 @@ function drawTrend(id, legendId){
   const totals = labels.map((_, j) => sum(series.map(s => s.values[j])));
   const max = Math.max(...totals, 1), W = 920, H = 300, L = 60, B = 44, T = 12, R = 12;
   const bw = (W - L - R) / Math.max(labels.length, 1);
-  let svg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">`;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tren realisasi bulanan">`;
   for (let g = 0; g <= 4; g++){
     const y = T + (H - T - B) * (1 - g / 4), v = max * g / 4;
-    svg += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="#E8DCC6"/>`;
+    svg += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="${g === 0 ? "#d9c9ab" : "#e8dcc6"}" stroke-dasharray="${g === 0 ? "" : "4 5"}"/>`;
     svg += `<text class="ax" x="${L - 8}" y="${y + 4}" text-anchor="end">${(v / 1e6).toFixed(1)} jt</text>`;
   }
   labels.forEach((lbl, j) => {
