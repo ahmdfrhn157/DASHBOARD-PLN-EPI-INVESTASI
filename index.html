@@ -211,6 +211,41 @@ tfoot td{font-weight:700;background:var(--card2)}
   main{padding:18px 16px 8px}
   footer{padding:8px 16px 24px}
 }
+
+/* ---------- v5.1 polish ---------- */
+.bell{position:relative;display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line2);border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:600;font-size:13px;color:var(--ink2);box-shadow:var(--sh)}
+.bell:hover{border-color:var(--sand2);color:var(--bark)}
+.bell b{background:var(--rust);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;min-width:20px;text-align:center}
+.bell b[hidden]{display:none}
+.ntog{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:14px 16px;background:var(--card2);border-radius:14px;margin-bottom:8px}
+.ntog b{font-size:14px}
+.ntog .sub{font-size:12px;color:var(--mute);margin-top:3px;max-width:380px;line-height:1.5}
+.switch{position:relative;width:46px;height:26px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch span{position:absolute;inset:0;background:#cdbfa6;border-radius:999px;transition:background .2s;cursor:pointer}
+.switch span::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;background:#fff;border-radius:50%;transition:transform .2s;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.switch input:checked + span{background:var(--moss)}
+.switch input:checked + span::after{transform:translateX(20px)}
+.switch input:focus-visible + span{outline:2px solid var(--gold);outline-offset:2px}
+.nstate{font-size:12.5px;color:var(--ink2);margin:6px 2px 18px;min-height:18px}
+.nh{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+.nlist{display:flex;flex-direction:column;gap:8px}
+.nitem{display:flex;gap:12px;align-items:flex-start;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;width:100%;transition:border-color .15s,background .15s}
+.nitem:hover{border-color:var(--sand2);background:var(--hover)}
+.nitem .ndot{width:9px;height:9px;border-radius:50%;margin-top:5px;flex-shrink:0;background:var(--gold)}
+.nitem.info .ndot{background:var(--blue)}
+.nitem b{display:block;font-size:13.5px}
+.nitem small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.actions{margin-top:16px;display:flex;justify-content:flex-end}
+.btn-solid{background:linear-gradient(135deg,var(--bark),var(--moss));color:#fff;border:none;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:600}
+.btn-solid:hover{filter:brightness(1.07)}
+.donut-wrap .dl div{transition:background .15s;border-radius:8px}
+.donut-wrap .dl div:hover,.donut-wrap .dl div:focus-visible{background:var(--hover);outline:none}
+.seg-hit{cursor:pointer;transition:opacity .15s,stroke-width .15s}
+.seg-hit:hover{opacity:.85;stroke-width:26}
+.seg-hit:focus-visible{outline:none}
+.kpi:focus-visible,.bar:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -252,6 +287,7 @@ tfoot td{font-weight:700;background:var(--card2)}
         <label>Dari <select id="dFrom"></select></label>
         <label>Sampai <select id="dTo"></select></label>
         <label>Urutkan <select id="sortSel"></select></label>
+        <button class="bell" data-action="bell" aria-label="Buka notifikasi">Notifikasi <b id="bellN" hidden>0</b></button>
         <span class="saved" id="saved"></span>
       </div>
     </header>
@@ -412,24 +448,24 @@ function drawTrend(id, legendId){
   document.getElementById(id).innerHTML = svg;
   document.getElementById(legendId).innerHTML = series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join("");
 }
-function drawDonut(id, parts){
+function drawDonut(id, parts, kind="status", big, small="selesai"){
   const total = sum(parts.map(p => p.value)) || 1, R = 64, C = 2 * Math.PI * R;
+  const center = big ?? (Math.round(parts[0].value / total * 100) + "%");
+  const fs = center.length > 7 ? 14 : 22;
   let off = 0, circles = "";
   parts.forEach(p => {
     const len = C * p.value / total;
-    circles += `<circle class="seg-hit" data-action="donut" data-v="${p.key}" data-tip="${esc(p.label)}: ${fmtN(p.value)}" r="${R}" cx="80" cy="80" fill="none" stroke="${p.color}" stroke-width="22" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)"/>`;
+    circles += `<circle class="seg-hit" data-action="donut" data-k="${kind}" data-v="${esc(p.key)}" data-tip="${esc(p.label)}: ${fmtN(p.value)} (${Math.round(p.value / total * 100)}%)" r="${R}" cx="80" cy="80" fill="none" stroke="${p.color}" stroke-width="22" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)"/>`;
     off += len;
   });
-  const pct = Math.round(parts[0].value / total * 100);
   document.getElementById(id).innerHTML = `
     <div class="donut-wrap">
-      <svg viewBox="0 0 160 160"><circle r="${R}" cx="80" cy="80" fill="none" stroke="#EFE6D4" stroke-width="22"/>${circles}
-        <text x="80" y="78" text-anchor="middle" font-size="24" font-weight="800" fill="#2b1d12">${pct}%</text>
-        <text x="80" y="98" text-anchor="middle" font-size="11" fill="#765d43">selesai</text></svg>
-      <div class="dl">${parts.map(p => `<div class="clickable" data-action="donut" data-v="${p.key}" style="cursor:pointer"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${p.color};margin-right:8px"></i>${esc(p.label)}</span><b>${fmtN(p.value)}</b></div>`).join("")}</div>
+      <svg viewBox="0 0 160 160" role="img" aria-label="${esc(center)} ${esc(small)}"><circle r="${R}" cx="80" cy="80" fill="none" stroke="#EFE6D4" stroke-width="22"/>${circles}
+        <text x="80" y="80" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#2b1d12">${esc(center)}</text>
+        <text x="80" y="98" text-anchor="middle" font-size="11" fill="#765d43">${esc(small)}</text></svg>
+      <div class="dl">${parts.map(p => `<div class="clickable" data-action="donut" data-k="${kind}" data-v="${esc(p.key)}" tabindex="0"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${p.color};margin-right:8px"></i>${esc(p.label)}</span><b>${fmtN(p.value)}</b></div>`).join("")}</div>
     </div>`;
 }
-
 // ---------- Drawer & tooltip ----------
 function openDrawer(eye, title, sub, body){
   document.getElementById("dEye").textContent = eye || "";
@@ -546,6 +582,70 @@ function detailPeng(id){
   openDrawer("Pengadaan · " + (p.metode || ""), p.nama, "No BA " + p.id, body);
 }
 
+// ---------- Detail donut ----------
+function detailDonut(kind, key){
+  if (kind === "bio") return detailBio(+key);
+  const kon = pengLines().filter(x => x.k && (key === "done" ? x.k.done : !x.k.done));
+  const body = `
+    <div class="kvgrid">
+      <div class="kv"><div class="l">Jumlah kontrak</div><div class="v">${kon.length}</div></div>
+      <div class="kv"><div class="l">Total nilai</div><div class="v">${fmtB(sum(kon.map(x => x.k.nilai)))}</div></div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>No BA</th><th>Nama pengadaan</th><th>Mitra</th><th class="num">Nilai</th></tr></thead>
+      <tbody>${kon.slice(0, 300).map(({p, k}) => `<tr class="clickable" data-action="peng" data-id="${esc(p.id)}"><td>${esc(p.id)}</td><td>${esc(p.nama)}</td><td>${esc(k.mitra || "-")}</td><td class="num">${fmtRp(k.nilai)}</td></tr>`).join("") || `<tr><td colspan="4" class="empty">Tidak ada kontrak</td></tr>`}</tbody>
+    </table></div>
+    <div class="actions"><button class="btn-solid" data-action="applyStatus" data-v="${key === "done" ? "done" : "pend"}">Terapkan filter ke tabel</button></div>`;
+  openDrawer("Status dokumen", key === "done" ? "Dokumen Done" : "Belum Done", `Rentang ${ST.from} s/d ${ST.to}`, body);
+}
+function drawBioDonut(bv){
+  const parts = bv.filter(b => b.t.real > 0).map(b => ({key: String(b.i), label: b.p.name, value: b.t.real, color: b.color}));
+  if (!parts.length){ document.getElementById("bDonut").innerHTML = '<div class="empty">Belum ada realisasi pada rentang ini</div>'; return; }
+  drawDonut("bDonut", parts, "bio", fmtN(sum(parts.map(p => p.value))), "kg realisasi");
+}
+
+// ---------- Notifikasi ----------
+const NOTIF_KEY = "dash-pei-notif";
+const getNotif = () => { try { return Object.assign({on: false, seen: [], seeded: false}, JSON.parse(localStorage.getItem(NOTIF_KEY) || "null")); } catch (e) { return {on: false, seen: [], seeded: false}; } };
+const setNotif = o => { try { localStorage.setItem(NOTIF_KEY, JSON.stringify(o)); } catch (e) {} };
+function alerts(){
+  const out = [];
+  const kon = pengLines().filter(x => x.k);
+  const belum = kon.filter(x => !x.k.done).length;
+  if (belum) out.push({key: "peng-belum-" + belum, sev: "warn", title: `${belum} kontrak belum Done`, desc: "Dokumen penawaran belum selesai", act: `data-action="applyStatus" data-v="pend"`});
+  const noTgl = kon.filter(x => !x.k.tgl).length;
+  if (noTgl) out.push({key: "peng-tgl-" + noTgl, sev: "info", title: `${noTgl} kontrak tanpa tanggal`, desc: "Lengkapi tanggal di sumber Excel", act: `data-action="kpi" data-kpi="peng-kontrak"`});
+  bioView().forEach(b => { if (b.t.pct != null && b.t.pct < 50) out.push({key: "bio-low-" + b.i, sev: "warn", title: `${b.p.name} di ${fmtPct(b.t.pct)}`, desc: "Capaian di bawah 50% dari target pada rentang ini", act: `data-action="bio" data-i="${b.i}"`}); });
+  return out;
+}
+function updateBell(c){ const b = document.getElementById("bellN"); if (!b) return; b.textContent = c; b.hidden = c === 0; }
+function openNotif(){
+  const n = getNotif(), al = alerts();
+  const body = `
+    <div class="ntog">
+      <div><b>Notifikasi browser</b><div class="sub">Dapat pemberitahuan saat ada peringatan baru, meski tab dashboard tidak sedang dibuka.</div></div>
+      <label class="switch"><input type="checkbox" id="nOn"${n.on ? " checked" : ""} aria-label="Aktifkan notifikasi browser"><span></span></label>
+    </div>
+    <div class="nstate" id="nState">${n.on ? "Aktif. Pemeriksaan tiap 10 menit." : "Nonaktif."}</div>
+    <h4 class="nh">Peringatan saat ini (${al.length})</h4>
+    <div class="nlist">${al.map(a => `<button class="nitem ${a.sev}" ${a.act}><span class="ndot"></span><span><b>${esc(a.title)}</b><small>${esc(a.desc)}</small></span></button>`).join("") || `<div class="empty">Tidak ada peringatan pada rentang ini. Semua aman.</div>`}</div>`;
+  openDrawer("Notifikasi", "Pusat notifikasi", `${al.length} peringatan aktif`, body);
+}
+function checkNotifs(){
+  if (!ST.role) return;
+  const n = getNotif(), al = alerts();
+  const fresh = al.filter(a => !n.seen.includes(a.key));
+  if (n.on && n.seeded && fresh.length && "Notification" in window && Notification.permission === "granted"){
+    const note = new Notification("PLN EPI Investasi · " + fresh.length + " peringatan baru", {body: fresh.slice(0, 3).map(a => a.title).join("\n"), tag: "dash-pei"});
+    note.onclick = () => window.focus();
+  }
+  n.seen = [...new Set([...n.seen, ...al.map(a => a.key)])].slice(-300);
+  n.seeded = true;
+  setNotif(n);
+  updateBell(al.length);
+}
+setInterval(checkNotifs, 10 * 60 * 1000);
+
 // ---------- Views ----------
 function renderRingkasan(el){
   const bv = bioView();
@@ -553,11 +653,11 @@ function renderRingkasan(el){
   const lines = pengLines(), kon = lines.filter(x => x.k);
   el.innerHTML = `
     <section class="kpis c5">
-      <div class="kpi" data-action="kpi" data-kpi="bio-real"><div class="l">Realisasi biomassa</div><div class="v">${fmtN(realAll)} kg</div><div class="s">Klik untuk rincian per PLTU</div></div>
-      <div class="kpi c-gold" data-action="kpi" data-kpi="bio-target"><div class="l">Target biomassa</div><div class="v">${fmtN(targetAll)} kg</div><div class="s">Hanya PLTU yang punya target</div></div>
-      <div class="kpi c-blue" data-action="kpi" data-kpi="bio-pct"><div class="l">Realisasi / target</div><div class="v">${fmtPct(pctOf(realAll, targetAll))}</div><div class="s">Capaian gabungan</div></div>
-      <div class="kpi c-teal" data-action="kpi" data-kpi="bio-truck"><div class="l">Jumlah truck</div><div class="v">${fmtN(sum(bv.map(b => b.t.truck)))}</div><div class="s">Truck aktual</div></div>
-      <div class="kpi c-rust" data-action="kpi" data-kpi="peng-nilai"><div class="l">Total nilai kontrak</div><div class="v">${fmtB(sum(kon.map(x => x.k.nilai)))}</div><div class="s">${PENG.length} pengadaan</div></div>
+      <div class="kpi" tabindex="0" data-action="kpi" data-kpi="bio-real"><div class="l">Realisasi biomassa</div><div class="v">${fmtN(realAll)} kg</div><div class="s">Klik untuk rincian per PLTU</div></div>
+      <div class="kpi c-gold" tabindex="0" data-action="kpi" data-kpi="bio-target"><div class="l">Target biomassa</div><div class="v">${fmtN(targetAll)} kg</div><div class="s">Hanya PLTU yang punya target</div></div>
+      <div class="kpi c-blue" tabindex="0" data-action="kpi" data-kpi="bio-pct"><div class="l">Realisasi / target</div><div class="v">${fmtPct(pctOf(realAll, targetAll))}</div><div class="s">Capaian gabungan</div></div>
+      <div class="kpi c-teal" tabindex="0" data-action="kpi" data-kpi="bio-truck"><div class="l">Jumlah truck</div><div class="v">${fmtN(sum(bv.map(b => b.t.truck)))}</div><div class="s">Truck aktual</div></div>
+      <div class="kpi c-rust" tabindex="0" data-action="kpi" data-kpi="peng-nilai"><div class="l">Total nilai kontrak</div><div class="v">${fmtB(sum(kon.map(x => x.k.nilai)))}</div><div class="s">${PENG.length} pengadaan</div></div>
     </section>
     <section class="panel">
       <h3>Tren realisasi bulanan per PLTU</h3>
@@ -582,12 +682,13 @@ function renderBiomassa(el){
   const items = bv.filter(b => !q || (b.p.name + " " + b.p.jenis).toLowerCase().includes(q)).sort(BIO_SORTS[ST.sortBio].fn);
   el.innerHTML = `
     <section class="kpis c5">
-      <div class="kpi" data-action="kpi" data-kpi="bio-real"><div class="l">Realisasi</div><div class="v">${fmtN(realAll)} kg</div><div class="s">Klik untuk rincian</div></div>
-      <div class="kpi c-gold" data-action="kpi" data-kpi="bio-target"><div class="l">Target</div><div class="v">${fmtN(targetAll)} kg</div><div class="s">Hanya PLTU yang punya target</div></div>
-      <div class="kpi c-blue" data-action="kpi" data-kpi="bio-pct"><div class="l">Realisasi / target</div><div class="v">${fmtPct(pctOf(realAll, targetAll))}</div><div class="s">Capaian gabungan</div></div>
-      <div class="kpi c-teal" data-action="kpi" data-kpi="bio-truck"><div class="l">Jumlah truck</div><div class="v">${fmtN(sum(bv.map(b => b.t.truck)))}</div><div class="s">Truck aktual</div></div>
+      <div class="kpi" tabindex="0" data-action="kpi" data-kpi="bio-real"><div class="l">Realisasi</div><div class="v">${fmtN(realAll)} kg</div><div class="s">Klik untuk rincian</div></div>
+      <div class="kpi c-gold" tabindex="0" data-action="kpi" data-kpi="bio-target"><div class="l">Target</div><div class="v">${fmtN(targetAll)} kg</div><div class="s">Hanya PLTU yang punya target</div></div>
+      <div class="kpi c-blue" tabindex="0" data-action="kpi" data-kpi="bio-pct"><div class="l">Realisasi / target</div><div class="v">${fmtPct(pctOf(realAll, targetAll))}</div><div class="s">Capaian gabungan</div></div>
+      <div class="kpi c-teal" tabindex="0" data-action="kpi" data-kpi="bio-truck"><div class="l">Jumlah truck</div><div class="v">${fmtN(sum(bv.map(b => b.t.truck)))}</div><div class="s">Truck aktual</div></div>
       <div class="kpi c-bark"><div class="l">PLTU / lokasi</div><div class="v">${BIO.length}</div><div class="s">${items.length} tampil setelah filter</div></div>
     </section>
+    <section class="panel accent-gold"><h3>Porsi realisasi per PLTU</h3><div class="ps">Klik irisan atau legenda untuk membuka detail PLTU</div><div id="bDonut"></div></section>
     <section class="cards">
       ${items.map(b => `
         <button class="pl" style="--c:${b.color}" data-action="bio" data-i="${b.i}">
@@ -600,6 +701,7 @@ function renderBiomassa(el){
         </button>`).join("") || '<div class="empty">Tidak ada PLTU yang cocok dengan pencarian</div>'}
     </section>
     <div class="hint">Persentase = realisasi dibagi target. PLTU tanpa target tidak punya persentase.</div>`;
+  drawBioDonut(bv);
 }
 function renderPengadaan(el){
   const lines = pengLines(), kon = lines.filter(x => x.k), kontrakAll = kon.map(x => x.k);
@@ -609,14 +711,14 @@ function renderPengadaan(el){
   const sortTh = (key, label) => `<th class="sortable${ST.sortPeng.key === key ? " on" + (ST.sortPeng.dir < 0 ? " desc" : "") : ""}" data-action="sortcol" data-key="${key}">${label}</th>`;
   el.innerHTML = `
     <section class="kpis c6">
-      <div class="kpi" data-action="kpi" data-kpi="peng-total"><div class="l">Total pengadaan</div><div class="v">${lines.length ? PENG.length : 0}</div><div class="s">Klik untuk daftar</div></div>
-      <div class="kpi c-blue" data-action="kpi" data-kpi="peng-kontrak"><div class="l">Kontrak / mitra</div><div class="v">${kontrakAll.length}</div><div class="s">${PENG.filter(p => p.kontrak.length).length} pengadaan sudah ada kontrak</div></div>
-      <div class="kpi c-rust" data-action="kpi" data-kpi="peng-nilai"><div class="l">Total nilai kontrak</div><div class="v">${fmtB(sum(kontrakAll.map(k => k.nilai)))}</div><div class="s">Diurutkan dari nilai tertinggi</div></div>
-      <div class="kpi c-gold" data-action="kpi" data-kpi="peng-rab"><div class="l">Total nilai RAB</div><div class="v">${fmtB(sum(PENG.map(p => p.rab)))}</div><div class="s">Rencana anggaran</div></div>
-      <div class="kpi" data-action="kpi" data-kpi="peng-done"><div class="l">Dokumen Done</div><div class="v">${dn}<span class="s" style="font-size:14px;font-weight:600"> / ${kontrakAll.length}</span></div><div class="s">Klik untuk daftar</div></div>
+      <div class="kpi" tabindex="0" data-action="kpi" data-kpi="peng-total"><div class="l">Total pengadaan</div><div class="v">${lines.length ? PENG.length : 0}</div><div class="s">Klik untuk daftar</div></div>
+      <div class="kpi c-blue" tabindex="0" data-action="kpi" data-kpi="peng-kontrak"><div class="l">Kontrak / mitra</div><div class="v">${kontrakAll.length}</div><div class="s">${PENG.filter(p => p.kontrak.length).length} pengadaan sudah ada kontrak</div></div>
+      <div class="kpi c-rust" tabindex="0" data-action="kpi" data-kpi="peng-nilai"><div class="l">Total nilai kontrak</div><div class="v">${fmtB(sum(kontrakAll.map(k => k.nilai)))}</div><div class="s">Diurutkan dari nilai tertinggi</div></div>
+      <div class="kpi c-gold" tabindex="0" data-action="kpi" data-kpi="peng-rab"><div class="l">Total nilai RAB</div><div class="v">${fmtB(sum(PENG.map(p => p.rab)))}</div><div class="s">Rencana anggaran</div></div>
+      <div class="kpi" tabindex="0" data-action="kpi" data-kpi="peng-done"><div class="l">Dokumen Done</div><div class="v">${dn}<span class="s" style="font-size:14px;font-weight:600"> / ${kontrakAll.length}</span></div><div class="s">Klik untuk daftar</div></div>
       <div class="kpi c-bark"><div class="l">Tampil</div><div class="v">${rows.length}</div><div class="s">Baris setelah filter</div></div>
     </section>
-    <section class="panel accent-gold"><h3>Status dokumen penawaran</h3><div class="ps">Klik bagian donut atau legenda untuk memfilter tabel</div><div id="pDonut"></div></section>
+    <section class="panel accent-gold"><h3>Status dokumen penawaran</h3><div class="ps">Klik irisan atau legenda untuk melihat kontrak di dalamnya</div><div id="pDonut"></div></section>
     <section class="grid2">
       <div class="panel accent-blue"><h3>Nilai kontrak per PLTU / lokasi</h3><div class="ps">Klik baris untuk memfilter tabel ke PLTU itu</div><div id="pPltu"></div></div>
       <div class="panel accent-bark"><h3>Jumlah pengadaan per metode</h3><div class="ps">Pengadaan langsung, tender, dan lainnya</div><div id="pMetode"></div></div>
@@ -675,6 +777,7 @@ function render(){
   if (ST.view === "biomassa") renderBiomassa(el);
   if (ST.view === "pengadaan") renderPengadaan(el);
   queueSave();
+  updateBell(alerts().length);
 }
 function renderNavCounts(){
   const cnt = {biomassa: BIO.length, pengadaan: pengLines().length, ringkasan: ""};
@@ -785,6 +888,7 @@ function enterApp(role){
   fillRange();
   document.getElementById("gq").value = ST.q;
   render();
+  setTimeout(checkNotifs, 1500);
 }
 // Refresh tidak logout: sesi dipulihkan dari localStorage
 (function restoreSession(){
@@ -817,7 +921,9 @@ document.addEventListener("click", e => {
   else if (act === "month") detailMonth(a.dataset.m);
   else if (act === "peng") detailPeng(a.dataset.id);
   else if (act === "setPltu"){ ST.pltuF = a.dataset.v; ST.statusF = ST.statusF; ST.view = "pengadaan"; closeDrawer(); render(); }
-  else if (act === "donut"){ ST.statusF = a.dataset.v; if (ST.view !== "pengadaan"){ ST.view = "pengadaan"; } closeDrawer(); render(); }
+  else if (act === "donut") detailDonut(a.dataset.k, a.dataset.v);
+  else if (act === "applyStatus"){ ST.statusF = a.dataset.v; ST.view = "pengadaan"; closeDrawer(); render(); }
+  else if (act === "bell") openNotif();
   else if (act === "sortcol"){
     const key = a.dataset.key;
     const dir = ST.sortPeng.key === key ? -ST.sortPeng.dir : (key === "nama" || key === "id" ? 1 : -1);
@@ -842,10 +948,22 @@ document.getElementById("sortSel").addEventListener("change", e => {
   render();
 });
 document.addEventListener("change", e => {
+  if (e.target.id === "nOn"){
+    const n = getNotif(), st = document.getElementById("nState"), box = e.target;
+    if (!("Notification" in window)){ box.checked = false; st.textContent = "Browser ini tidak mendukung notifikasi."; return; }
+    if (!box.checked){ n.on = false; setNotif(n); st.textContent = "Nonaktif."; return; }
+    if (Notification.permission === "denied"){ box.checked = false; st.textContent = "Izin notifikasi diblokir. Izinkan lewat ikon gembok di alamat browser."; return; }
+    Notification.requestPermission().then(p => {
+      if (p === "granted"){ n.on = true; setNotif(n); st.textContent = "Aktif. Pemeriksaan tiap 10 menit."; checkNotifs(); }
+      else { box.checked = false; st.textContent = "Izin belum diberikan."; }
+    });
+    return;
+  }
   if (e.target.id === "fStatus"){ ST.statusF = e.target.value; render(); }
   if (e.target.id === "fPltu"){ ST.pltuF = e.target.value; render(); }
 });
 document.addEventListener("keydown", e => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("[data-action]:not(button)")){ e.preventDefault(); e.target.click(); }
   if (e.key === "Escape") closeDrawer();
   if (e.key === "/" && ST.role && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "SELECT"){
     e.preventDefault(); document.getElementById("gq").focus();
