@@ -447,6 +447,12 @@ body.dark .tip::first-line{color:#fff}
 .toolbar .bell{height:40px;padding-top:0;padding-bottom:0}
 .toolbar .saved{height:40px;display:inline-flex;align-items:center;margin-left:auto}
 @media (max-width:900px){.toolbar .saved{margin-left:0}}
+
+/* ---------- v7.4 donut di tengah panel ---------- */
+.donut-wrap{display:grid;grid-template-columns:270px minmax(320px,460px);justify-content:center;align-items:center;gap:56px;width:100%}
+.donut-wrap svg{width:270px;max-width:100%}
+.donut-wrap .dl{width:100%;max-width:460px;justify-self:start}
+@media (max-width:760px){.donut-wrap{grid-template-columns:1fr;justify-items:center;gap:20px}.donut-wrap .dl{max-width:460px;width:100%}}
 </style>
 </head>
 <body>
