@@ -248,6 +248,61 @@ tfoot td{font-weight:700;background:var(--card2)}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 .dhbtns{display:flex;gap:8px;align-items:center}
 .drawer .dh button[hidden]{display:none}
+
+/* ---------- v5.2 polish ---------- */
+body{background-image:radial-gradient(rgba(91,58,30,.055) 1px,transparent 1.2px);background-size:18px 18px}
+::selection{background:rgba(217,164,65,.38)}
+.topbar{box-shadow:0 1px 0 var(--line),0 12px 24px -22px rgba(43,29,18,.45)}
+.topbar h1{font-size:24px;font-weight:800}
+.toolbar > label:not(.search){font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);gap:8px}
+.toolbar select,.controls select{appearance:none;-webkit-appearance:none;padding:9px 34px 9px 12px;min-width:150px;font-size:13px;font-weight:500;color:var(--ink);background-color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23765d43' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;transition:border-color .15s,box-shadow .15s}
+.toolbar select:hover,.controls select:hover{border-color:var(--sand2)}
+.toolbar .search input{transition:border-color .15s,box-shadow .15s}
+.toolbar .search input:hover{border-color:var(--sand2)}
+.kpi{min-height:116px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .18s,box-shadow .18s,border-color .18s}
+.kpi:hover{box-shadow:0 20px 40px -24px rgba(91,58,30,.5)}
+.kpi .v{line-height:1.15}
+.kpi .s{margin-top:8px}
+.panel{transition:box-shadow .2s}
+.panel:hover{box-shadow:0 1px 2px rgba(43,29,18,.05),0 18px 36px -22px rgba(43,29,18,.4)}
+.panel h3{font-size:16.5px;font-weight:700}
+.panel .ps{margin-bottom:16px}
+tbody tr:nth-child(even) td{background:#fdf9f2}
+tbody tr:last-child td{border-bottom:none}
+tbody tr.clickable:hover td{background:var(--hover)}
+tbody tr td:first-child{font-variant-numeric:tabular-nums}
+th{padding:11px 12px}
+.tbl::-webkit-scrollbar{width:8px;height:8px}
+.tbl::-webkit-scrollbar-thumb{background:#d6c7ab;border-radius:999px}
+.tbl::-webkit-scrollbar-track{background:transparent}
+.empty{border:1px dashed var(--line2);border-radius:12px;background:var(--card2);margin:4px 0}
+.kv{border:1px solid var(--line)}
+.drawer .db{background:linear-gradient(180deg,#fffdf8,#fbf6ec)}
+.drawer .dh{padding:22px 24px 18px;box-shadow:0 10px 24px -18px rgba(43,29,18,.6)}
+.drawer .dh h2{font-size:19px;line-height:1.3;max-width:460px}
+.drawer .dh button{transition:background .15s,border-color .15s}
+.drawer .dh button:hover{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.4)}
+.pl{transition:transform .18s,box-shadow .18s,border-color .18s}
+.pl:focus-visible,.nitem:focus-visible,.btn-primary:focus-visible,.btn-solid:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.nav button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.bar .t{height:10px}
+.bar .n{font-variant-numeric:tabular-nums}
+.saved{font-size:12px;background:var(--card2);border:1px solid var(--line);padding:6px 10px;border-radius:999px}
+.count{text-align:right}
+@media (max-width:700px){
+  .topbar{padding:14px 16px}
+  .topbar h1{font-size:20px}
+  .toolbar{gap:8px}
+  .toolbar > label:not(.search){flex:1 1 calc(50% - 8px)}
+  .toolbar > label:not(.search) select{width:100%;min-width:0}
+  .toolbar .search{flex:1 1 100%}
+  .saved{margin-left:0;flex:1 1 100%;text-align:center}
+  .bell{flex:1 1 100%;justify-content:center}
+  .kpi{min-height:96px}
+  .kpi .v{font-size:20px}
+  .drawer .db{padding:16px}
+  .drawer .dh{padding:18px 16px}
+}
 </style>
 </head>
 <body>
