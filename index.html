@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard Monitoring Pengadaan PT PLN EPI Investasi 2026</title>
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--ink:#1d2939;--muted:#667085;--brand:#0b6e4f;--line:#e4e7ec;--warn:#b54708;--ok:#067647}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--brand);color:#fff;padding:20px 28px}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;opacity:.85;font-size:13px}
+main{padding:20px 28px;max-width:1400px;margin:0 auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi .l{font-size:12px;color:var(--muted)}
+.kpi .v{font-size:20px;font-weight:700;margin-top:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+@media(max-width:850px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:20px}
+.card h2{font-size:15px;margin:0 0 12px}
+.bar{display:grid;grid-template-columns:200px 1fr 130px;gap:8px;align-items:center;font-size:13px;margin:7px 0}
+.bar .t{height:14px;background:#eaf3ef;border-radius:4px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--brand)}
+.bar .n{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+input,select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:#fff}
+input{min-width:280px}
+.tbl{overflow:auto;max-height:620px;border:1px solid var(--line);border-radius:10px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{position:sticky;top:0;background:#f9fafb;z-index:1;font-weight:600;color:var(--muted);white-space:nowrap}
+td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;white-space:nowrap}
+.b-ok{background:#ecfdf3;color:var(--ok)}
+.b-pend{background:#fffaeb;color:var(--warn)}
+.sub{color:var(--muted);font-size:12px;margin-top:3px}
+.count{color:var(--muted);font-size:12px;margin-top:8px}
+footer{color:var(--muted);font-size:12px;padding:10px 28px 28px;max-width:1400px;margin:0 auto}
+</style>
+</head>
+<body>
+<header>
+  <h1>Monitoring Pengadaan PT PLN EPI Investasi 2026</h1>
+  <p>Sumber: Daftar Pengadaan PEI 2026, sheet "Monitoring Pengadaan Mitra"</p>
+</header>
+
+<main>
+  <section class="kpis" id="kpis"></section>
+
+  <section class="grid2">
+    <div class="card" style="margin-bottom:0">
+      <h2>Nilai kontrak per PLTU / lokasi (jumlah pengadaan)</h2>
+      <div id="byPltu"></div>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <h2>Jumlah pengadaan per metode</h2>
+      <div id="byMetode"></div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:20px">
+    <h2>Daftar pengadaan dan kontrak</h2>
+    <div class="controls">
+      <input id="q" type="search" placeholder="Cari nama pengadaan, mitra, nomor kontrak...">
+      <select id="fStatus">
+        <option value="">Semua status dokumen</option>
+        <option value="done">Dokumen penawaran Done</option>
+        <option value="pend">Belum Done / kosong</option>
+      </select>
+      <select id="fPltu"><option value="">Semua PLTU / lokasi</option></select>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead>
+          <tr>
+            <th>No BA</th><th>Nama pengadaan</th><th>Jenis</th><th>Metode</th><th>PLTU / lokasi</th>
+            <th>Nilai RAB</th><th>Mitra &amp; no. kontrak</th><th>Tgl kontrak</th>
+            <th>Nilai kontrak</th><th>Dokumen</th><th>Keterangan</th>
+          </tr>
+        </thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+    <div class="count" id="count"></div>
+  </section>
+</main>
+
+<footer>
+  Angka diambil dari file Excel yang diunggah. Tanggal ditampilkan apa adanya dari sumber. Total nilai kontrak dijumlah dari baris yang berisi nilai numerik.
+</footer>
+
+<script>
+const DATA = {"pengadaan": [{"id": "001", "nama": "Pengadaan Bahan Bakar Biomassa Sawdust untuk Optimalisasi Pasokan di Stockpile Lampung Tahap 2", "jenis": "Barang", "metode": "Tender Terbatas", "rab": 2565000000.0, "pltu": "Suralaya 8", "kontrak": [{"nokontrak": "002.PJ/DAN.01.01/PLNEI010000/2026 (PT IBM)", "tgl": "07 Januari 2026", "nilai": 1375000000.0, "mitra": "PT Iksir Berkah Mulia", "done": true, "ket": "RKS dan KAK menunggu user", "pltu": "Suralaya 8"}, {"nokontrak": "003.PJ/DAN.01.01/PLNEI010000/2026 (PT BUL)", "tgl": null, "nilai": 1100000000.0, "mitra": "PT Bio Utama Lamtorogung", "done": false, "ket": null, "pltu": "Suralaya 8"}]}, {"id": "002", "nama": "Pengadaan Biomassa Sawdust PLTU Indramayu, Pengoperasian dan Pemeliharaan Fasprod Ciamis", "jenis": "Barang", "metode": "Pengadaan Langsung", "rab": 356400000.0, "pltu": "Indramayu", "kontrak": [{"nokontrak": "005.PJ/DAN.01.01/PLNEI010000/2026", "tgl": "22 Januari 2025", "nilai": 346500000.0, "mitra": "Koperasi Merah Putih", "done": true, "ket": "RKS dan KAK menunggu user", "pltu": "Indramayu"}]}, {"id": "003", "nama": "Pengadaan Bahan Bakar Biomassa Sawdust Untuk Optimalisasi Pasokan PLTU di Jawa Bagian Barat Tahun 2026", "jenis": "Barang", "metode": "Pengadaan Langsung", "rab": 472000000.0, "pltu": "Suralaya 8", "kontrak": [{"nokontrak": "006.SPKPJ/DAN.01.01/PLNEI010000/2026", "tgl": "30 Januari 2026", "nilai": 448000000.0, "mitra": "PT Mitra Tunas Harapan", "done": true, "ket": "DPL dan KAK menunggu dari user", "pltu": "Suralaya 8"}]}, {"id": "004", "nama": "Pengadaan Bahan Bakar Biomassa woodchip PLTU Sebalang", "jenis": "Barang", "metode": "Pengadaan Langsung", "rab": null, "pltu": "Sebalang", "kontrak": [{"nokontrak": "010.PJ/DAN.01.01/PLNEI010000/2026 (PT PMN)", "tgl": "04 Maret 2026", "nilai": 1072000000.0, "mitra": "PT Power Mandiri Nusantara", "done": true, "ket": "menunggu penawaran mitra pembanding", "pltu": "Sebalang"}, {"nokontrak": "011.PJ/DAN.01.01/PLNEI010000/2026 (Malgis)", "tgl": null, "nilai": 1072000000.0, "mitra": "CV MALGIS BIO INDUSTRI", "done": false, "ket": "menunggu dokumen DPT dan surat penawaran", "pltu": "Sebalang"}]}, {"id": "005", "nama": "Pengadaan Bahan Bakar Biomassa sawdust PLTU Tarahan", "jenis": "Barang", "metode": "Tender Terbatas", "rab": null, "pltu": "Tarahan", "kontrak": [{"nokontrak": "012.PJ/DAN.01.01/PLNEI010000/2026", "tgl": "04 Maret 2026", "nilai": 2425000000.0, "mitra": "PT Senator Karya Maneges", "done": false, "ket": "masih proses daftar DPT, menunggu mitra lainnya", "pltu": "Tarahan"}]}, {"id": "006", "nama": "Pengadaan Bahan Bakar Biomassa woodchip PLTU SLA 1-7", "jenis": "Barang", "metode": "Tender Terbatas", "rab": null, "pltu": null, "kontrak": [{"nokontrak": "013.PJ/DAN.01.01/PLNEI010000/2026", "tgl": "04 Maret 2026", "nilai": 8299200000.0, "mitra": "PT Karya Sejahtera Method", "done": true, "ket": "masih menunggu pembanding, RKS, RAB dari user", "pltu": null}]}, {"id": "007", "nama": "Pengadaan Bahan Bakar Biomassa Sawdust untuk PLTU Teluk Balikpapan", "jenis": "Barang", "metode": "Tender Terbatas", "rab": null, "pltu": null, "kontrak": [{"nokontrak": "015.PJ/DAN.01.01/PLNEI010000/2026", "tgl": "09 Maret 2026", "nilai": 5175000000.0, "mitra": "PT Berkah Rahayu Estu", "done": true, "ket": "menunggu mitra pembanding, KAK dan RKS menunggu dari User", "pltu": null}]}, {"id": "008", "nama": "Jual Beli Bahan Bakar Biomassa Sawdust untuk Optimalisasi Pasokan PLTU di Jawa Bagian Barat Tahun 2026", "jenis": "Barang", "metode": "Pengadaan Langsung", "rab": null, "pltu": "Suralaya 8", "kontrak": [{"nokontrak": "017.SPKJ/DAN.01.01/PLNEI010000/2026", "tgl": "31 Maret 2026", "nilai": 448000000.0, "mitra": "PT Mitra Tunas Harapan", "done": false, "ket": "Menunggu dokumen Penawaran dari mitra dan proses minta ttd ke mitra", "pltu": "Suralaya 8"}]}, {"id": "009", "nama": "Jasa Konsultan Perpajakan", "jenis": "Jasa", "metode": "Penunjukan Langsung", "rab": null, "pltu": null, "kontrak": [{"nokontrak": "018.SPKJ/DAN.01.01/PLNEI010000/2026", "tgl": "31 Maret 2026", "nilai": null, "mitra": "Pak Ary Abu Hasan", "done": false, "ket": "Menunggu dokumen Penawaran Mtra", "pltu": null}]}, {"id": "Tanpa-no (baris 16)", "nama": "Jasa Pengawas Lapangan dan Administrasi PLTU Sebalang, Tarahan, dan Suralaya 1-7", "jenis": "Jasa", "metode": "Pengadaan Langsung", "rab": null, "pltu": null, "kontrak": [{"nokontrak": "016.SPKJ/DAN.01.02/PLNEI010000/2026", "tgl": "12 Maret 2026", "nilai": null, "mitra": null, "done": false, "ket": null, "pltu": null}]}, {"id": "010", "nama": "Jasa Assessment Penerapan GCG Standar Pengujian ACGS dan PUG-KI) 2025", "jenis": "Jasa", "metode": "Pengadaan Langsung", "rab": 116133750.0, "pltu": null, "kontrak": [{"nokontrak": "020.SPKJ/DAN.01.02/PLNEI010000/2026", "tgl": "13-04-2026", "nilai": 86500080.0, "mitra": "PT Robere Manajemen Indonesia", "done": true, "ket": "Done", "pltu": null}]}, {"id": "011", "nama": "Jual Beli Bahan Bakar Biomassa Sawdust PT PLN Nusantara Power PLTU Indramayu, Pengoperasian dan Pemeliharaan Fasilitas Produksi Biomassa Ciamis", "jenis": "Barang", "metode": "Pengadaan Langsung", "rab": 490000000.0, "pltu": "Indramayu", "kontrak": [{"nokontrak": "021.SPKJ/DAN.01.01/PLNEI010000/2026", "tgl": "16-04-2026", "nilai": 490000000.0, "mitra": "Koperasi Desa Merah Putih", "done": true, "ket": "Menunggu dPL dan KAK", "pltu": "Indramayu"}]}, {"id": "012", "nama": "Pengadaan Bahan Bakar Biomassa Cangkang Sawit PT PLN Indonesia Power PLTU Berau", "jenis": "Barang", "metode": "Tender Terbatas", "rab": null, "pltu": null, "kontrak": [{"nokontrak": "022.PJ/DAN.01.01/PLNEI010000/2026", "tgl": "21-04-2026", "nilai": 9985000000.0, "mitra": "PT Berkah Rahayu Estu", "done": true, "ket": null, "pltu": null}]}, {"id": "013", "nama": "Jual Beli Bahan Bakar Biomassa Sawdust untuk Optimalisasi Pasokan PLTU di Jawa Bagian Barat Tahun 2026 Tahap 2", "jenis": "Barang", "metode": "Pengadaan Langsung", "rab": 162000000.0, "pltu": "Suralaya 8", "kontrak": [{"nokontrak": "023.SPKJ/DAN.01.01/PLNEI010000/2026", "tgl": "23-04-2026", "nilai": 162000000.0, "mitra": "PT Citra Elektrindo Sejahtera Abadi", "done": true, "ket": "DPL", "pltu": "Suralaya 8"}]}, {"id": "014", "nama": "Jual Beli Bahan Bakar Biomassa Sawdust PT PLN Indonesia Power PLTU Suralaya 8", "jenis": "Barang", "metode": "Tender Terbatas", "rab": null, "pltu": "Suralaya 8", "kontrak": [{"nokontrak": "024.PJ/DAN.01.01/PLNEI010000/2026 (PT MTH)", "tgl": "04-Mei-26", "nilai": null, "mitra": "PT Mitra Tunas Harapan", "done": false, "ket": "Menunggu Dokumen Penawaran dan pembuatan BA", "pltu": "Suralaya 8"}, {"nokontrak": "025.PJ/DAN.01.01/PLNEI010000/2026 (CESA)", "tgl": null, "nilai": null, "mitra": "PT Citra Elektrindo Sejahtera Abadi", "done": true, "ket": null, "pltu": "Suralaya 8"}, {"nokontrak": "026.PJ/DAN.01.01/PLNEI010000/2026 (BRE)", "tgl": null, "nilai": null, "mitra": "PT Berkah Rahayu estu", "done": true, "ket": null, "pltu": "Suralaya 8"}]}, {"id": "015", "nama": "Jual Beli Bahan Bakar Biomassa Sawdust PT PLN Indonesia Power PLTU Suralaya 8 Tahap 2", "jenis": "Barang", "metode": "Pengadaan Langsung", "rab": 486000000.0, "pltu": "Suralaya 8", "kontrak": [{"nokontrak": "029.PJ/DAN.01.01/PLNEI010000/2026", "tgl": "15 Juni 2026", "nilai": 540000.0, "mitra": "PT Energi Pratama Industri Handal", "done": true, "ket": "DPL", "pltu": "Suralaya 8"}]}, {"id": "016", "nama": "Pengadaan Bahan Bakar Biomassa Woodchip PT PLN NP PLTU Tenayan", "jenis": "Barang", "metode": "Tender Terbatas", "rab": 15750000000.0, "pltu": "Tenayan", "kontrak": [{"nokontrak": "031.PJ/DAN.01.01/PLNEI010000/2026", "tgl": "06 Juli 2026", "nilai": 7370000000.0, "mitra": "PT Prima Khatulistiwa Sinergi", "done": true, "ket": "menunggu RKS", "pltu": "Tenayan"}, {"nokontrak": "032.PJ/DAN.01.01/PLNEI010000/2026", "tgl": "06 Juli 2026", "nilai": 6030000000.0, "mitra": "PT Bumi Berdikari Sentosa", "done": true, "ket": null, "pltu": "Tenayan"}]}, {"id": "017", "nama": "Pengadaan Jasa Konsultansi Lingkungan", "jenis": "Jasa", "metode": "Pengadaan Langsung", "rab": 187713333.0, "pltu": "Konsultan Lingkungan", "kontrak": [{"nokontrak": "039.SPKPJ/DAN.01.02/PLNEI010000/2026", "tgl": "11 Agustus 2026", "nilai": 100000000.0, "mitra": "Faris Muhammad Rabbani", "done": true, "ket": "DPL belum", "pltu": "Konsultan Lingkungan"}]}, {"id": "018", "nama": "Pengembangan Sarana dan Prasarana Pendukung Fasilitas Produksi Hub Lebak", "jenis": "Barang dan Jasa", "metode": "Pengadaan Langsung", "rab": 168393800.0, "pltu": "Fasprod Lebak", "kontrak": [{"nokontrak": "040.SPKPJ/DAN.01.02/PLNEI010000/2026", "tgl": "21 Agustus 2026", "nilai": 145000050.0, "mitra": "CV Nessa Teknik", "done": false, "ket": "menunggu DPL", "pltu": "Fasprod Lebak"}]}, {"id": "019", "nama": "Pengadaan biocng UP Belawan", "jenis": "Barang", "metode": "Pengadaan Langsung", "rab": 499905000.0, "pltu": "UP Belawan", "kontrak": [{"nokontrak": "041.SPKPJ/DAN.01.02/PLNEI010000/2026", "tgl": "01-09-2026", "nilai": 496314000.0, "mitra": "PT KIS Biofuels Indonesia", "done": false, "ket": "penawaran dan ttd BA sedang proses dimitra dan DPL belum dibuat", "pltu": "UP Belawan"}]}, {"id": "020", "nama": "Jual beli bahan bakar biomassa mixed sawdust aren PLTU Indramayu", "jenis": "Barang", "metode": "Tender Terbatas", "rab": 3550000000.0, "pltu": "Indramayu", "kontrak": [{"nokontrak": "042.PJ/DAN.01.03/PLNEI010000/2026", "tgl": "04-09-2026", "nilai": 3365000000.0, "mitra": "Koperasi Desa Merah Putih", "done": false, "ket": null, "pltu": "Indramayu"}]}, {"id": "021", "nama": "Pengadaan Pendukung Fasilitas Produksi Hub Lebak", "jenis": "Barang dan Jasa", "metode": null, "rab": null, "pltu": null, "kontrak": []}, {"id": "022", "nama": "Jual Beli Bahan Bakar Biomassa Sawdust PT PLN Indonesia Power PLTU Suralaya 8 Tahap 3", "jenis": "Barang", "metode": "Pengadaan Langsung", "rab": 270000000.0, "pltu": "SLA 8", "kontrak": [{"nokontrak": "045.SPKPJ/DAN.01.01/PLNEI010000/2026", "tgl": "14-09-2026", "nilai": 270000000.0, "mitra": "PT Bumi Energi Power", "done": true, "ket": "Menunggu BA di tandatangani oleh mitra", "pltu": "SLA 8"}]}, {"id": "023", "nama": "Jual Beli Bahan Bakar Biomassa Sawdust PT PLN Nusantara Power PLTU Tanjung Awar-awar", "jenis": "Barang", "metode": null, "rab": null, "pltu": null, "kontrak": []}, {"id": "024", "nama": "Pengadaan toilet Fasprod Lebak", "jenis": "Barang dan Jasa", "metode": "Pengadaan Langsung", "rab": 497413800.0, "pltu": null, "kontrak": [{"nokontrak": "048.SPKPJ/DAN.01.01/PLNEI010000/2026", "tgl": "30 Septemebr 2026", "nilai": 497413800.0, "mitra": "CV Nessa Teknik", "done": true, "ket": "Done", "pltu": null}]}, {"id": "025", "nama": "Penyediaan dan Pengadaan Biomassa Woodchip untuk PLTU Tenayan", "jenis": "Barang", "metode": "Pengadaan Langsung", "rab": 469000000.0, "pltu": "Tenayan", "kontrak": [{"nokontrak": "049.SPKPJ/DAN.01.01/PLNEI010000/2026", "tgl": "01 Oktober 2026", "nilai": 469000000.0, "mitra": "PT Cakra Indo Pratama", "done": false, "ket": "menunggu revisi surat penawaran dan ttd dokumen BA oleh mitra", "pltu": "Tenayan"}]}, {"id": "026", "nama": "Pengadaan Bahan Bakar Biomassa Sawdust untuk Optimalisasi PLTU Suralaya 1-7", "jenis": "Barang", "metode": null, "rab": null, "pltu": null, "kontrak": []}]};
+const P = DATA.pengadaan;
+
+const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sum = a => a.reduce((x, y) => x + (y || 0), 0);
+const fmtRp = n => (n == null || isNaN(n)) ? "-" : "Rp " + Math.round(n).toLocaleString("id-ID");
+const fmtB = n => {
+  if (n == null || isNaN(n)) return "-";
+  if (Math.abs(n) >= 1e9) return "Rp " + (n / 1e9).toLocaleString("id-ID", {maximumFractionDigits: 2}) + " miliar";
+  if (Math.abs(n) >= 1e6) return "Rp " + (n / 1e6).toLocaleString("id-ID", {maximumFractionDigits: 1}) + " juta";
+  return fmtRp(n);
+};
+
+const kontrakAll = P.flatMap(p => p.kontrak);
+const lines = [];
+P.forEach(p => {
+  if (!p.kontrak.length) lines.push({p, k: null});
+  else p.kontrak.forEach(k => lines.push({p, k}));
+});
+
+// KPI
+const kpis = [
+  ["Total pengadaan", P.length],
+  ["Pengadaan sudah ada kontrak", P.filter(p => p.kontrak.length).length],
+  ["Jumlah kontrak / mitra", kontrakAll.length],
+  ["Total nilai kontrak", fmtB(sum(kontrakAll.map(k => k.nilai)))],
+  ["Total nilai RAB", fmtB(sum(P.map(p => p.rab)))],
+  ["Dokumen penawaran Done", kontrakAll.filter(k => k.done).length + " dari " + kontrakAll.length + " kontrak"]
+];
+document.getElementById("kpis").innerHTML = kpis.map(([l, v]) =>
+  `<div class="kpi"><div class="l">${esc(l)}</div><div class="v">${esc(v)}</div></div>`).join("");
+
+// Bar chart helper
+function bars(id, items) {
+  const max = Math.max(...items.map(i => i.value), 1);
+  document.getElementById(id).innerHTML = items.map(i =>
+    `<div class="bar"><div>${esc(i.label)}</div><div class="t"><i style="width:${(i.value / max * 100).toFixed(1)}%"></i></div><div class="n">${esc(i.text)}</div></div>`
+  ).join("");
+}
+
+// Per PLTU / lokasi
+const pm = {};
+P.forEach(p => {
+  const key = p.pltu || "Belum diisi";
+  pm[key] = pm[key] || {v: 0, n: 0};
+  pm[key].n++;
+  pm[key].v += sum(p.kontrak.map(k => k.nilai));
+});
+bars("byPltu", Object.entries(pm).sort((a, b) => b[1].v - a[1].v)
+  .map(([k, o]) => ({label: `${k} (${o.n})`, value: o.v, text: fmtB(o.v)})));
+
+// Per metode
+const mm = {};
+P.forEach(p => {
+  const key = p.metode || "Belum diisi";
+  mm[key] = (mm[key] || 0) + 1;
+});
+bars("byMetode", Object.entries(mm).sort((a, b) => b[1] - a[1])
+  .map(([k, n]) => ({label: k, value: n, text: n + " pengadaan"})));
+
+// Filter PLTU
+const pltuKeys = [...new Set(P.map(p => p.pltu || "Belum diisi"))].sort();
+document.getElementById("fPltu").insertAdjacentHTML("beforeend",
+  pltuKeys.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join(""));
+
+// Tabel
+function renderTable() {
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  const st = document.getElementById("fStatus").value;
+  const pl = document.getElementById("fPltu").value;
+
+  const rows = lines.filter(({p, k}) => {
+    const hay = [p.id, p.nama, p.pltu, k && k.mitra, k && k.nokontrak].join(" ").toLowerCase();
+    if (q && !hay.includes(q)) return false;
+    if (st === "done" && !(k && k.done)) return false;
+    if (st === "pend" && (k && k.done)) return false;
+    if (pl && (p.pltu || "Belum diisi") !== pl) return false;
+    return true;
+  });
+
+  document.getElementById("tb").innerHTML = rows.map(({p, k}) => `
+    <tr>
+      <td>${esc(p.id)}</td>
+      <td>${esc(p.nama)}</td>
+      <td>${esc(p.jenis || "-")}</td>
+      <td>${esc(p.metode || "-")}</td>
+      <td>${esc(p.pltu || "-")}</td>
+      <td class="num">${fmtRp(p.rab)}</td>
+      <td>${k ? esc(k.mitra || "-") : '<span class="sub">Belum ada kontrak</span>'}
+          ${k && k.nokontrak ? `<div class="sub">${esc(k.nokontrak)}</div>` : ""}</td>
+      <td>${esc(k ? (k.tgl || "-") : "-")}</td>
+      <td class="num">${k ? fmtRp(k.nilai) : "-"}</td>
+      <td>${k && k.done ? '<span class="badge b-ok">Done</span>' : '<span class="badge b-pend">Belum</span>'}</td>
+      <td>${esc(k && k.ket ? k.ket : (p.kontrak.length ? "" : "-"))}</td>
+    </tr>`).join("");
+
+  document.getElementById("count").textContent = rows.length + " baris ditampilkan dari " + lines.length + " baris";
+}
+
+["q", "fStatus", "fPltu"].forEach(id =>
+  document.getElementById(id).addEventListener(id === "q" ? "input" : "change", renderTable));
+renderTable();
+</script>
+</body>
+</html>
