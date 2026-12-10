@@ -189,6 +189,22 @@ body{font-size:14px}
 .pl .big{font-size:24px}
 .prog{height:6px}
 .grid2{gap:20px}
+
+/* ---- v4: informatif & berwarna ---- */
+.kpi.c-moss::before{background:var(--moss)} .kpi.c-blue::before{background:var(--blue)} .kpi.c-gold::before{background:var(--gold)} .kpi.c-rust::before{background:var(--rust)} .kpi.c-bark::before{background:var(--bark2)} .kpi.c-teal::before{background:var(--teal)}
+.pl{border-top:4px solid var(--c,var(--moss))}
+.pl .spark{margin-top:10px}
+.pl .spark svg{width:100%;height:48px;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;font-size:12px;color:var(--ink2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.trend svg{width:100%;height:280px;display:block}
+.trend .ax{font-size:11px;fill:var(--mute)}
+.donut-wrap{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.donut-wrap svg{width:160px;height:160px;flex-shrink:0}
+.donut-wrap .dl{flex:1;min-width:220px}
+.donut-wrap .dl div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line2)}
+.bar .t i{background:var(--c,var(--moss))}
 </style>
 </head>
 <body>
@@ -252,10 +268,72 @@ const pctOf = (a, b) => (b > 0 && a != null) ? (a / b * 100) : null;
 const fmtPct = p => p == null ? "-" : p.toFixed(1) + "%";
 const tone = p => p == null ? "none" : p >= 80 ? "good" : p >= 50 ? "mid" : "low";
 
+
+const COLORS = ['#3f7d3a','#29A8E0','#d9a441','#a8432a','#8b5e34','#045C75','#7b5ea7'];
+const MON = {januari:1,februari:2,maret:3,april:4,mei:5,juni:6,juli:7,agustus:8,september:9,oktober:10,november:11,desember:12};
+const monKey = label => { const [m, y] = String(label).trim().split(/\s+/); return (+y) * 100 + (MON[(m || "").toLowerCase()] || 0); };
+
+function spark(values, color){
+  const max = Math.max(...values, 1), n = values.length, W = 300, H = 48, pad = 4;
+  const pts = values.map((v, i) => [pad + i * (W - 2 * pad) / Math.max(1, n - 1), H - pad - (v / max) * (H - 2 * pad)]);
+  const line = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  const area = line + ` L${pts[n - 1][0].toFixed(1)} ${H} L${pts[0][0].toFixed(1)} ${H} Z`;
+  return `<div class="spark"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${area}" fill="${color}" opacity=".14"/><path d="${line}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg></div>`;
+}
+
+function drawTrend(id, legendId){
+  const keys = {};
+  BIO.forEach(p => p.rows.forEach(r => { keys[monKey(r[0])] = r[0]; }));
+  const order = Object.keys(keys).map(Number).sort((a, b) => a - b);
+  const labels = order.map(k => keys[k]);
+  const series = BIO.map((p, i) => ({name: p.name, color: COLORS[i % COLORS.length],
+    values: labels.map(l => { const r = p.rows.find(x => x[0] === l); return r && r[3] ? r[3] : 0; })}));
+  const totals = labels.map((_, j) => sum(series.map(s => s.values[j])));
+  const max = Math.max(...totals, 1), W = 920, H = 280, L = 56, B = 40, T = 12, R = 12;
+  const bw = (W - L - R) / labels.length;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">`;
+  for (let g = 0; g <= 4; g++){
+    const y = T + (H - T - B) * (1 - g / 4), v = max * g / 4;
+    svg += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="#E8DCC6" stroke-width="1"/>`;
+    svg += `<text class="ax" x="${L - 8}" y="${y + 4}" text-anchor="end">${(v / 1e6).toFixed(1)}jt</text>`;
+  }
+  labels.forEach((lbl, j) => {
+    let acc = 0, x = L + j * bw + bw * 0.18, w = bw * 0.64;
+    series.forEach(s => {
+      const v = s.values[j], h = (H - T - B) * (v / max), y = H - B - acc - h;
+      if (h > 0) svg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${s.color}"><title>${esc(s.name)} · ${esc(lbl)}: ${fmtN(v)} kg</title></rect>`;
+      acc += h;
+    });
+    if (j % Math.ceil(labels.length / 8) === 0)
+      svg += `<text class="ax" x="${(L + j * bw + bw / 2).toFixed(1)}" y="${H - 14}" text-anchor="middle">${esc(lbl.replace(/ 20\d\d$/, ""))}</text>`;
+  });
+  svg += "</svg>";
+  document.getElementById(id).innerHTML = svg;
+  document.getElementById(legendId).innerHTML = series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join("");
+}
+
+function drawDonut(id, parts){
+  const total = sum(parts.map(p => p.value)) || 1, R = 64, C = 2 * Math.PI * R;
+  let off = 0, circles = "";
+  parts.forEach(p => {
+    const len = C * p.value / total;
+    circles += `<circle r="${R}" cx="80" cy="80" fill="none" stroke="${p.color}" stroke-width="22" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)"/>`;
+    off += len;
+  });
+  const pct = Math.round(parts[0].value / total * 100);
+  document.getElementById(id).innerHTML = `
+    <div class="donut-wrap">
+      <svg viewBox="0 0 160 160"><circle r="${R}" cx="80" cy="80" fill="none" stroke="#EFE6D4" stroke-width="22"/>${circles}
+        <text x="80" y="76" text-anchor="middle" font-size="22" font-weight="700" fill="#2b1d12">${pct}%</text>
+        <text x="80" y="96" text-anchor="middle" font-size="11" fill="#765d43">selesai</text></svg>
+      <div class="dl">${parts.map(p => `<div><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${p.color};margin-right:8px"></i>${esc(p.label)}</span><b>${fmtN(p.value)}</b></div>`).join("")}</div>
+    </div>`;
+}
+
 function bars(id, items){
   const max = Math.max(...items.map(i => i.value), 1);
   document.getElementById(id).innerHTML = items.map(i =>
-    `<div class="bar"><div>${esc(i.label)}</div><div class="t"><i style="width:${(i.value / max * 100).toFixed(1)}%"></i></div><div class="n">${esc(i.text)}</div></div>`
+    `<div class="bar"><div>${esc(i.label)}</div><div class="t"><i style="width:${(i.value / max * 100).toFixed(1)}%;background:${i.color || "var(--moss)"}"></i></div><div class="n">${esc(i.text)}</div></div>`
   ).join("") || '<div class="empty">Belum ada data</div>';
 }
 
@@ -355,17 +433,19 @@ function renderRingkasan(el){
   el.innerHTML = `
     <div class="page-title"><div><h2>Ringkasan keseluruhan</h2><p>Biomassa dan pengadaan dalam satu pandangan</p></div></div>
     <section class="kpis c5">
-      <div class="kpi"><div class="l">Realisasi biomassa</div><div class="v">${fmtN(realAll)} kg</div></div>
-      <div class="kpi y"><div class="l">Target biomassa</div><div class="v">${fmtN(targetAll)} kg</div></div>
-      <div class="kpi b"><div class="l">Realisasi / target</div><div class="v">${fmtPct(pctOf(realAll, targetAll))}</div></div>
+      <div class="kpi c-moss"><div class="l">Realisasi biomassa</div><div class="v">${fmtN(realAll)} kg</div></div>
+      <div class="kpi c-gold"><div class="l">Target biomassa</div><div class="v">${fmtN(targetAll)} kg</div></div>
+      <div class="kpi c-blue"><div class="l">Realisasi / target</div><div class="v">${fmtPct(pctOf(realAll, targetAll))}</div></div>
       <div class="kpi"><div class="l">Total pengadaan</div><div class="v">${PENG.length}</div></div>
-      <div class="kpi r"><div class="l">Total nilai kontrak</div><div class="v">${fmtB(sum(kontrakAll.map(k => k.nilai)))}</div></div>
+      <div class="kpi c-rust"><div class="l">Total nilai kontrak</div><div class="v">${fmtB(sum(kontrakAll.map(k => k.nilai)))}</div></div>
     </section>
+    <section class="panel" style="margin-bottom:20px"><h3>Tren realisasi bulanan per PLTU (kg)</h3><div class="trend" id="rTrend"></div><div class="legend" id="rLegend"></div></section>
     <section class="grid2">
       <div class="panel"><h3>Realisasi biomassa per PLTU (kg)</h3><div id="rBio"></div></div>
       <div class="panel"><h3>Nilai kontrak pengadaan per PLTU</h3><div id="rPeng"></div></div>
     </section>`;
-  bars("rBio", BIO.map((p, i) => ({label: p.name, value: bt[i].real, text: fmtN(bt[i].real) + " kg"})));
+  drawTrend("rTrend", "rLegend");
+  bars("rBio", BIO.map((p, i) => ({label: p.name, value: bt[i].real, text: fmtN(bt[i].real) + " kg", color: COLORS[i % COLORS.length]})));
   const pm = {};
   PENG.forEach(p => { const k = p.pltu || "Tanpa PLTU"; pm[k] = (pm[k] || 0) + sum(p.kontrak.map(x => x.nilai)); });
   bars("rPeng", Object.entries(pm).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({label: k, value: v, text: fmtB(v)})));
@@ -380,18 +460,19 @@ function renderBiomassa(el){
     <div class="page-title"><div><h2>Biomassa</h2><p>Realisasi pasokan per PLTU. Klik kartu untuk melihat detail bulanan.</p></div></div>
     <section class="kpis c5">
       <div class="kpi"><div class="l">Realisasi</div><div class="v">${fmtN(realAll)} kg</div></div>
-      <div class="kpi y"><div class="l">Target</div><div class="v">${fmtN(targetAll)} kg</div></div>
-      <div class="kpi b"><div class="l">Realisasi / target</div><div class="v">${fmtPct(pctOf(realAll, targetAll))}</div></div>
-      <div class="kpi"><div class="l">Jumlah truck</div><div class="v">${fmtN(sum(bt.map(b => b.truck)))}</div></div>
-      <div class="kpi"><div class="l">PLTU / lokasi</div><div class="v">${BIO.length}</div></div>
+      <div class="kpi c-gold"><div class="l">Target</div><div class="v">${fmtN(targetAll)} kg</div></div>
+      <div class="kpi c-blue"><div class="l">Realisasi / target</div><div class="v">${fmtPct(pctOf(realAll, targetAll))}</div></div>
+      <div class="kpi c-teal"><div class="l">Jumlah truck</div><div class="v">${fmtN(sum(bt.map(b => b.truck)))}</div></div>
+      <div class="kpi c-bark"><div class="l">PLTU / lokasi</div><div class="v">${BIO.length}</div></div>
     </section>
     <section class="cards">
       ${BIO.map((p, i) => `
-        <button class="pl" onclick="openDetail(${i})">
+        <button class="pl" style="--c:${COLORS[i % COLORS.length]}" onclick="openDetail(${i})">
           <div class="head"><div><h4>${esc(p.name)}</h4><div class="jenis">${esc(p.jenis)}</div></div>
             <span class="pill ${tone(bt[i].pct)}">${fmtPct(bt[i].pct)}</span></div>
           <div class="big">${fmtN(bt[i].real)}<small>kg realisasi</small></div>
           <div class="meta"><span>Target ${fmtN(bt[i].target)} kg</span><span>${fmtN(bt[i].truck)} truck</span></div>
+          ${spark(p.rows.map(r => r[3] || 0), COLORS[i % COLORS.length])}
           <div class="prog"><i class="tone-${tone(bt[i].pct)}" style="width:${Math.min(100, bt[i].pct || 0).toFixed(1)}%;display:block;height:100%"></i></div>
         </button>`).join("")}
     </section>
@@ -436,11 +517,12 @@ function renderPengadaan(el){
     <section class="kpis c6">
       <div class="kpi"><div class="l">Total pengadaan</div><div class="v">${PENG.length}</div></div>
       <div class="kpi"><div class="l">Sudah ada kontrak</div><div class="v">${PENG.filter(p => p.kontrak.length).length}</div></div>
-      <div class="kpi b"><div class="l">Kontrak / mitra</div><div class="v">${kontrakAll.length}</div></div>
-      <div class="kpi r"><div class="l">Total nilai kontrak</div><div class="v">${fmtB(sum(kontrakAll.map(k => k.nilai)))}</div></div>
-      <div class="kpi y"><div class="l">Total nilai RAB</div><div class="v">${fmtB(sum(PENG.map(p => p.rab)))}</div></div>
+      <div class="kpi c-blue"><div class="l">Kontrak / mitra</div><div class="v">${kontrakAll.length}</div></div>
+      <div class="kpi c-rust"><div class="l">Total nilai kontrak</div><div class="v">${fmtB(sum(kontrakAll.map(k => k.nilai)))}</div></div>
+      <div class="kpi c-gold"><div class="l">Total nilai RAB</div><div class="v">${fmtB(sum(PENG.map(p => p.rab)))}</div></div>
       <div class="kpi"><div class="l">Dokumen Done</div><div class="v">${kontrakAll.filter(k => k.done).length}<span class="s"> / ${kontrakAll.length}</span></div></div>
     </section>
+    <section class="panel" style="margin-bottom:20px"><h3>Status dokumen penawaran</h3><div id="pDonut"></div></section>
     <section class="grid2">
       <div class="panel"><h3>Nilai kontrak per PLTU / lokasi</h3><div id="pPltu"></div></div>
       <div class="panel"><h3>Jumlah pengadaan per metode</h3><div id="pMetode"></div></div>
@@ -474,7 +556,9 @@ function renderPengadaan(el){
     pm[k] = pm[k] || {v: 0, n: 0};
     pm[k].n++; pm[k].v += sum(p.kontrak.map(x => x.nilai));
   });
-  bars("pPltu", Object.entries(pm).sort((a, b) => b[1].v - a[1].v).map(([k, o]) => ({label: `${k} (${o.n})`, value: o.v, text: fmtB(o.v)})));
+  const dn = kontrakAll.filter(k => k.done).length, dp = kontrakAll.length - dn;
+  drawDonut("pDonut", [{label: "Dokumen Done", value: dn, color: "#3f7d3a"}, {label: "Belum Done / kosong", value: dp, color: "#d9a441"}]);
+  bars("pPltu", Object.entries(pm).sort((a, b) => b[1].v - a[1].v).map(([k, o], i) => ({label: `${k} (${o.n})`, value: o.v, text: fmtB(o.v), color: COLORS[i % COLORS.length]})));
   const mm = {};
   PENG.forEach(p => { const k = p.metode || "Tanpa PLTU"; mm[k] = (mm[k] || 0) + 1; });
   bars("pMetode", Object.entries(mm).sort((a, b) => b[1] - a[1]).map(([k, n]) => ({label: k, value: n, text: n + " pengadaan"})));
