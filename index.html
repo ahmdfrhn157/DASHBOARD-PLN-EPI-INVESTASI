@@ -44,7 +44,7 @@ button,input,select{font:inherit;color:inherit}
 
 /* ---------- Shell ---------- */
 #app{display:none;min-height:100vh}
-.sidebar{position:fixed;left:0;top:0;bottom:0;width:248px;padding:22px 14px;background:linear-gradient(180deg,var(--side1),var(--side2));color:#f3e9d6;display:flex;flex-direction:column;gap:4px;overflow-y:auto;z-index:30}
+.sidebar{transition:transform .25s ease;position:fixed;left:0;top:0;bottom:0;width:248px;padding:22px 14px;background:linear-gradient(180deg,var(--side1),var(--side2));color:#f3e9d6;display:flex;flex-direction:column;gap:4px;overflow-y:auto;z-index:30}
 .brand{display:flex;align-items:center;gap:12px;padding:2px 6px 18px}
 .logo-box{background:#fff;border-radius:12px;padding:8px 10px;box-shadow:0 8px 20px -10px rgba(0,0,0,.6);flex-shrink:0}
 .logo-box img{height:30px;width:auto;display:block}
@@ -64,7 +64,7 @@ button,input,select{font:inherit;color:inherit}
 .btn-ghost{padding:7px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:transparent;cursor:pointer;font-size:12.5px;color:#f3e9d6;width:max-content}
 .btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
 
-.wrap{margin-left:248px;min-height:100vh;display:flex;flex-direction:column}
+.wrap{margin-left:248px;min-height:100vh;display:flex;flex-direction:column;transition:margin-left .25s ease}
 .topbar{position:sticky;top:0;z-index:20;background:rgba(247,241,230,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:16px 32px 14px}
 .eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:600}
 .topbar h1{margin:4px 0 12px;font-size:22px;letter-spacing:-.01em}
@@ -356,6 +356,22 @@ th{padding:11px 12px}
 .spark svg .col{cursor:crosshair}
 .spark svg .col:hover{fill:rgba(43,29,18,.08)}
 .bar{position:relative}
+
+/* ---------- v6.3 sidebar bisa disembunyikan ---------- */
+.topline{display:flex;align-items:center;gap:12px;margin-bottom:2px}
+.sbtoggle{display:inline-flex;flex-direction:column;justify-content:center;gap:4px;width:36px;height:36px;padding:0 9px;border:1px solid var(--line2);border-radius:10px;background:#fff;cursor:pointer;flex-shrink:0;box-shadow:var(--sh);transition:border-color .15s}
+.sbtoggle:hover{border-color:var(--sand2)}
+.sbtoggle span{display:block;height:2px;border-radius:2px;background:var(--bark);transition:transform .25s,opacity .2s}
+body.sb-hidden .sidebar{transform:translateX(-100%)}
+body.sb-hidden .wrap{margin-left:0}
+body.sb-hidden .sbtoggle span:nth-child(2){opacity:0}
+body.sb-hidden .sbtoggle span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+body.sb-hidden .sbtoggle span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+@media (max-width:900px){
+  body.sb-hidden .sidebar{display:none}
+  body.sb-hidden .wrap{margin-left:0}
+  .sbtoggle{display:none}
+}
 </style>
 </head>
 <body>
@@ -390,7 +406,8 @@ th{padding:11px 12px}
 
   <div class="wrap">
     <header class="topbar">
-      <div class="eyebrow" id="eyebrow"></div>
+      <div class="topline"><button class="sbtoggle" data-action="sidebar" aria-label="Sembunyikan atau tampilkan menu" title="Sembunyikan/tampilkan menu">
+        <span></span><span></span><span></span></button><div class="eyebrow" id="eyebrow"></div></div>
       <h1 id="title"></h1>
       <div class="toolbar">
         <label class="search"><input id="gq" type="search" placeholder="Cari PLTU, pengadaan, mitra, nomor kontrak… (tekan /)"></label>
@@ -950,6 +967,16 @@ function fillRange(){
   document.getElementById("dTo").value = ST.to;
 }
 
+// ---------- Sidebar bisa disembunyikan ----------
+const SB_KEY = "dash-pei-sidebar";
+function applySidebar(hidden){
+  document.body.classList.toggle("sb-hidden", hidden);
+  document.querySelector(".sbtoggle").setAttribute("aria-expanded", String(!hidden));
+  try { localStorage.setItem(SB_KEY, hidden ? "1" : "0"); } catch (e) {}
+}
+function toggleSidebar(){ applySidebar(!document.body.classList.contains("sb-hidden")); }
+applySidebar(localStorage.getItem(SB_KEY) === "1");
+
 // ---------- Simpan otomatis ----------
 const SAVE_KEY = () => "dash-pei-state-" + (ST.role || "anon");
 let saveT = null;
@@ -1059,6 +1086,7 @@ document.addEventListener("click", e => {
   const act = a.dataset.action;
   if (act === "nav"){ goView(a.dataset.v); }
   else if (act === "back") backPage();
+  else if (act === "sidebar") toggleSidebar();
   else if (act === "bio") detailBio(+a.dataset.i);
   else if (act === "kpi") detailKpi(a.dataset.kpi);
   else if (act === "month") detailMonth(a.dataset.m);
