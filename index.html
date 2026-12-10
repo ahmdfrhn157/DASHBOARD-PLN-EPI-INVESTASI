@@ -395,6 +395,35 @@ body.sb-hidden .sbtoggle span:nth-child(3){transform:translateY(-6px) rotate(-45
 .modal.drawer.side.sz-s table{min-width:0}
 .modal.drawer.side.sz-s td,.modal.drawer.side.sz-s th{min-width:0;padding:10px 12px;font-size:13px}
 .modal.drawer.side.sz-s .db{padding:16px 18px 20px}
+
+/* ---------- v7 tema gelap ---------- */
+.themebtn{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border:1px solid var(--line2);border-radius:999px;background:#fff;color:var(--ink2);font-weight:600;font-size:12.5px;cursor:pointer;box-shadow:var(--sh);transition:border-color .15s,color .15s;white-space:nowrap}
+.themebtn:hover{border-color:var(--sand2);color:var(--bark)}
+body.dark{--page:#1b130c;--card:#241a11;--card2:#2c2116;--th:#342619;--hover:#2e2216;--ink:#f3e9d6;--ink2:#d9c7a8;--mute:#b89d7b;--line:rgba(243,233,214,.09);--line2:rgba(243,233,214,.18);--sh:0 1px 2px rgba(0,0,0,.35),0 10px 28px -18px rgba(0,0,0,.7);--bark:#e7bf86;color-scheme:dark}
+body.dark .topbar{background:rgba(27,19,12,.92)}
+body.dark .themebtn,body.dark .bell,body.dark .sbtoggle,body.dark .btn-back,body.dark .toolbar .search input,body.dark .toolbar select,body.dark .controls select,body.dark .field input,body.dark .nitem,body.dark .tbl,body.dark .switch span{background-color:#2c2116;border-color:rgba(243,233,214,.18)}
+body.dark .switch input:checked + span{background:var(--moss)}
+body.dark .tbl{background:var(--card)}
+body.dark tbody tr:nth-child(even) td{background:#2a1f15}
+body.dark tbody tr.clickable:hover td{background:var(--hover)}
+body.dark .drawer .db{background:var(--card)}
+body.dark .drawer .dh{background:linear-gradient(120deg,#120b06,#3a2716)}
+body.dark .kv{border-color:var(--line)}
+body.dark .pill.good,body.dark .pill.ok{background:rgba(77,124,58,.3);color:#cfe6bf}
+body.dark .pill.mid,body.dark .pill.pend{background:rgba(217,164,65,.22);color:#f1d48a}
+body.dark .pill.low{background:rgba(168,67,42,.32);color:#f4b8a8}
+body.dark .trend line{stroke:#3a2a1c}
+body.dark .donut-wrap svg circle[stroke="#EFE6D4"]{stroke:#3a2a1c}
+body.dark .legend span{background:var(--card2)}
+body.dark .spark svg .col:hover,body.dark .trend .col:hover{fill:rgba(243,233,214,.07)}
+body.dark .lbox{background:var(--card)}
+body.dark .field input{color:var(--ink)}
+body.dark .toolbar .search input::placeholder{color:var(--mute)}
+body.dark .empty{background:var(--card2)}
+body.dark .notes{background:var(--card2)}
+body.dark ::selection{background:rgba(217,164,65,.3)}
+body.dark .bar:hover .t{background:#3a2a1c}
+@media (max-width:900px){.themebtn{margin-left:0}}
 </style>
 </head>
 <body>
@@ -430,7 +459,7 @@ body.sb-hidden .sbtoggle span:nth-child(3){transform:translateY(-6px) rotate(-45
   <div class="wrap">
     <header class="topbar">
       <div class="topline"><button class="sbtoggle" data-action="sidebar" aria-label="Sembunyikan atau tampilkan menu" title="Sembunyikan/tampilkan menu">
-        <span></span><span></span><span></span></button><div class="eyebrow" id="eyebrow"></div></div>
+        <span></span><span></span><span></span></button><div class="eyebrow" id="eyebrow"></div><button class="themebtn" data-action="theme" aria-label="Ganti tema terang dan gelap"><span id="themeLbl">Gelap</span></button></div>
       <h1 id="title"></h1>
       <div class="toolbar">
         <label class="search"><input id="gq" type="search" placeholder="Cari PLTU, pengadaan, mitra, nomor kontrak… (tekan /)"></label>
@@ -1008,6 +1037,16 @@ function applySidebar(hidden){
 function toggleSidebar(){ applySidebar(!document.body.classList.contains("sb-hidden")); }
 applySidebar(localStorage.getItem(SB_KEY) === "1");
 
+// ---------- Tema terang / gelap ----------
+const THEME_KEY = "dash-pei-theme";
+function applyTheme(dark){
+  document.body.classList.toggle("dark", dark);
+  document.getElementById("themeLbl").textContent = dark ? "Terang" : "Gelap";
+  document.querySelector(".themebtn").setAttribute("aria-pressed", String(dark));
+  try { localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); } catch (e) {}
+}
+applyTheme(localStorage.getItem(THEME_KEY) === "dark");
+
 // ---------- Simpan otomatis ----------
 const SAVE_KEY = () => "dash-pei-state-" + (ST.role || "anon");
 let saveT = null;
@@ -1118,6 +1157,7 @@ document.addEventListener("click", e => {
   if (act === "nav"){ goView(a.dataset.v); }
   else if (act === "back") backPage();
   else if (act === "sidebar") toggleSidebar();
+  else if (act === "theme") applyTheme(!document.body.classList.contains("dark"));
   else if (act === "bio") detailBio(+a.dataset.i);
   else if (act === "kpi") detailKpi(a.dataset.kpi);
   else if (act === "month") detailMonth(a.dataset.m);
