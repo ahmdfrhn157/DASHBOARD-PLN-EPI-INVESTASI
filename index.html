@@ -453,6 +453,10 @@ body.dark .tip::first-line{color:#fff}
 .donut-wrap svg{width:270px;max-width:100%}
 .donut-wrap .dl{width:100%;max-width:460px;justify-self:start}
 @media (max-width:760px){.donut-wrap{grid-template-columns:1fr;justify-items:center;gap:20px}.donut-wrap .dl{max-width:460px;width:100%}}
+
+/* ---------- v7.5 judul panel donut di tengah ---------- */
+.panel-center{text-align:center}
+.panel-center h3,.panel-center .ps{text-align:center}
 </style>
 </head>
 <body>
@@ -932,7 +936,7 @@ function renderBiomassa(el){
       <div class="kpi c-teal" tabindex="0" data-action="kpi" data-kpi="bio-truck"><div class="l">Jumlah truck</div><div class="v">${fmtN(sum(bv.map(b => b.t.truck)))}</div><div class="s">Truck aktual</div></div>
       <div class="kpi c-bark"><div class="l">PLTU / lokasi</div><div class="v">${BIO.length}</div><div class="s">${items.length} tampil setelah filter</div></div>
     </section>
-    <section class="panel accent-gold"><h3>Porsi realisasi per PLTU</h3><div class="ps">Klik irisan atau legenda untuk membuka detail PLTU</div><div id="bDonut"></div></section>
+    <section class="panel accent-gold panel-center"><h3>Porsi realisasi per PLTU</h3><div class="ps">Klik irisan atau legenda untuk membuka detail PLTU</div><div id="bDonut"></div></section>
     <section class="cards">
       ${items.map(b => `
         <button class="pl" style="--c:${b.color}" data-action="bio" data-i="${b.i}">
@@ -962,7 +966,7 @@ function renderPengadaan(el){
       <div class="kpi" tabindex="0" data-action="kpi" data-kpi="peng-done"><div class="l">Dokumen Done</div><div class="v">${dn}<span class="s" style="font-size:14px;font-weight:600"> / ${kontrakAll.length}</span></div><div class="s">Klik untuk daftar</div></div>
       <div class="kpi c-bark"><div class="l">Tampil</div><div class="v">${rows.length}</div><div class="s">Baris setelah filter</div></div>
     </section>
-    <section class="panel accent-gold"><h3>Status dokumen penawaran</h3><div class="ps">Klik irisan atau legenda untuk melihat kontrak di dalamnya</div><div id="pDonut"></div></section>
+    <section class="panel accent-gold panel-center"><h3>Status dokumen penawaran</h3><div class="ps">Klik irisan atau legenda untuk melihat kontrak di dalamnya</div><div id="pDonut"></div></section>
     <section class="grid2">
       <div class="panel accent-blue"><h3>Nilai kontrak per PLTU / lokasi</h3><div class="ps">Klik baris untuk memfilter tabel ke PLTU itu</div><div id="pPltu"></div></div>
       <div class="panel accent-bark"><h3>Jumlah pengadaan per metode</h3><div class="ps">Pengadaan langsung, tender, dan lainnya</div><div id="pMetode"></div></div>
