@@ -3,94 +3,180 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
 <title>Dashboard PLN EPI Investasi 2026</title>
 <style>
-:root{--bg:#f5f7fa;--card:#fff;--ink:#1d2939;--muted:#667085;--brand:#0b6e4f;--line:#e4e7ec;--warn:#b54708;--ok:#067647;--err:#b42318}
+:root{
+  --yellow:#F9EC1A; --blue:#29A8E0; --teal:#045C75; --teal2:#0A7A99; --red:#CC1F2A;
+  --bg:#F3F7F9; --card:#FFFFFF; --ink:#0F2B36; --ink2:#4B6470; --mute:#8397A1; --line:#E1EAEE;
+  --good:#0E8A5F; --mid:#C98A00; --low:#CC1F2A;
+  --shadow:0 1px 2px rgba(15,43,54,.06),0 4px 16px -8px rgba(15,43,54,.12);
+  --r:14px;
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:var(--brand);color:#fff;padding:16px 28px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-header h1{margin:0;font-size:18px;flex:1}
-header .role{font-size:12px;background:rgba(255,255,255,.18);padding:4px 10px;border-radius:99px}
-header button.logout{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:6px 12px;cursor:pointer}
-nav{background:#fff;border-bottom:1px solid var(--line);padding:0 28px;display:flex;gap:4px;flex-wrap:wrap}
-nav button{background:none;border:none;padding:14px 14px;font-size:14px;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent}
-nav button.active{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
-main{padding:20px 28px;max-width:1400px;margin:0 auto}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
-.kpi .l{font-size:12px;color:var(--muted)}
-.kpi .v{font-size:20px;font-weight:700;margin-top:4px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
-@media(max-width:850px){.grid2{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:20px}
-.card h2{font-size:15px;margin:0 0 12px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-bottom:20px}
-.pl{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;cursor:pointer;text-align:left;font:inherit;color:inherit}
-.pl:hover{border-color:var(--brand)}
-.pl h3{margin:0;font-size:15px}
-.pl .sub{margin-top:2px}
-.pl .big{font-size:20px;font-weight:700;margin-top:10px}
-.bar{display:grid;grid-template-columns:200px 1fr 130px;gap:8px;align-items:center;font-size:13px;margin:7px 0}
-.bar .t{height:14px;background:#eaf3ef;border-radius:4px;overflow:hidden}
-.bar .t i{display:block;height:100%;background:var(--brand)}
-.bar .n{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-.prog{height:8px;background:#eaf3ef;border-radius:4px;overflow:hidden;margin-top:8px}
-.prog i{display:block;height:100%;background:var(--brand)}
-.controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-input,select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:#fff}
-input{min-width:260px}
-.tbl{overflow:auto;max-height:620px;border:1px solid var(--line);border-radius:10px;background:#fff}
-table{border-collapse:collapse;width:100%;font-size:12.5px}
-th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{position:sticky;top:0;background:#f9fafb;z-index:1;font-weight:600;color:var(--muted);white-space:nowrap}
-td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;white-space:nowrap}
-.b-ok{background:#ecfdf3;color:var(--ok)}
-.b-pend{background:#fffaeb;color:var(--warn)}
-.sub{color:var(--muted);font-size:12px;margin-top:3px}
-.count{color:var(--muted);font-size:12px;margin-top:8px}
-footer{color:var(--muted);font-size:12px;padding:10px 28px 28px;max-width:1400px;margin:0 auto}
-/* login */
-#login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg)}
-.lbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:28px;width:340px}
-.lbox h1{font-size:18px;margin:0 0 6px}
-.lbox p{margin:0 0 16px;color:var(--muted);font-size:13px}
-.lbox input{width:100%;min-width:0;margin-bottom:10px}
-.lbox button{width:100%;padding:10px;background:var(--brand);color:#fff;border:none;border-radius:8px;font-size:14px;cursor:pointer}
-.err{color:var(--err);font-size:13px;min-height:18px;margin-top:8px}
+html,body{margin:0}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ---------- Login ---------- */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:
+  radial-gradient(900px 500px at 10% -10%,rgba(41,168,224,.18),transparent 60%),
+  radial-gradient(700px 450px at 110% 110%,rgba(249,236,26,.22),transparent 60%),var(--bg)}
+.lbox{background:var(--card);border-radius:20px;box-shadow:0 20px 60px -20px rgba(4,92,117,.35);padding:32px 30px 26px;width:100%;max-width:380px}
+.lbox .logo{display:block;width:200px;max-width:70%;margin:0 auto 18px}
+.lbox h1{font-size:18px;margin:0 0 4px;text-align:center}
+.lbox p{margin:0 0 20px;color:var(--ink2);font-size:13px;text-align:center}
+.field{display:block;margin-bottom:12px}
+.field span{display:block;font-size:12px;font-weight:600;color:var(--ink2);margin-bottom:6px}
+.field input{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:#FBFDFE;font-size:14px;outline:none;transition:border-color .15s,box-shadow .15s}
+.field input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(41,168,224,.18)}
+.btn-primary{width:100%;padding:12px;margin-top:6px;border:none;border-radius:10px;background:var(--teal);color:#fff;font-weight:600;font-size:14px;cursor:pointer;transition:background .15s,transform .05s}
+.btn-primary:hover{background:var(--teal2)}
+.btn-primary:active{transform:translateY(1px)}
+.err{color:var(--red);font-size:13px;min-height:20px;margin-top:10px;text-align:center}
+.lbox .foot{margin-top:14px;text-align:center;color:var(--mute);font-size:11px}
+
+/* ---------- App shell ---------- */
+#app{display:none;min-height:100vh}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+.topbar .inner{max-width:1400px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.brand img{height:40px;width:auto;display:block}
+.brand .ttl{border-left:1px solid var(--line);padding-left:14px;min-width:0}
+.brand .ttl b{display:block;font-size:15px;font-weight:700;color:var(--teal);white-space:nowrap}
+.brand .ttl small{display:block;color:var(--mute);font-size:12px;white-space:nowrap}
+.spacer{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#FFF9C4;color:var(--ink);font-size:12px;font-weight:600}
+.chip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--yellow);box-shadow:0 0 0 2px var(--teal)}
+.btn-ghost{padding:7px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:13px;color:var(--ink2)}
+.btn-ghost:hover{border-color:var(--teal);color:var(--teal)}
+nav.tabs{max-width:1400px;margin:0 auto;padding:0 24px;display:flex;gap:6px;overflow-x:auto}
+nav.tabs button{background:none;border:none;padding:12px 14px;cursor:pointer;color:var(--ink2);font-weight:500;position:relative;white-space:nowrap}
+nav.tabs button:hover{color:var(--teal)}
+nav.tabs button.active{color:var(--teal);font-weight:700}
+nav.tabs button.active::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:3px;border-radius:3px;background:var(--yellow);box-shadow:0 0 0 1px var(--teal) inset}
+
+main{max-width:1400px;margin:0 auto;padding:24px}
+.page-title{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0 18px}
+.page-title h2{margin:0;font-size:20px;color:var(--ink)}
+.page-title p{margin:4px 0 0;color:var(--mute);font-size:13px}
+
+/* ---------- KPI ---------- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:20px}
+.kpi{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--teal)}
+.kpi.y::before{background:var(--yellow)}
+.kpi.b::before{background:var(--blue)}
+.kpi.r::before{background:var(--red)}
+.kpi .l{font-size:12px;color:var(--ink2);font-weight:500}
+.kpi .v{font-size:22px;font-weight:700;margin-top:6px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:12px;color:var(--mute);margin-top:2px}
+
+/* ---------- Cards / panels ---------- */
+.panel{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.panel h3{margin:0 0 14px;font-size:15px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:20px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+
+/* bars */
+.bar{display:grid;grid-template-columns:minmax(120px,200px) 1fr minmax(110px,auto);gap:12px;align-items:center;margin:9px 0;font-size:13px}
+.bar .t{height:10px;background:#EAF2F5;border-radius:999px;overflow:hidden}
+.bar .t i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--teal2),var(--blue))}
+.bar .n{color:var(--ink2);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+@media(max-width:600px){.bar{grid-template-columns:1fr;gap:4px}.bar .n{text-align:left}}
+
+/* PLTU cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;margin-bottom:12px}
+.pl{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;cursor:pointer;text-align:left;transition:transform .15s,box-shadow .15s,border-color .15s;display:flex;flex-direction:column;gap:6px}
+.pl:hover{transform:translateY(-2px);border-color:var(--blue);box-shadow:0 10px 30px -12px rgba(4,92,117,.35)}
+.pl .head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.pl h4{margin:0;font-size:15px}
+.pl .jenis{font-size:12px;color:var(--mute)}
+.pl .big{font-size:22px;font-weight:700;margin-top:8px;font-variant-numeric:tabular-nums}
+.pl .big small{font-size:12px;color:var(--mute);font-weight:500;margin-left:4px}
+.pl .meta{font-size:12px;color:var(--ink2);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.prog{height:8px;background:#EAF2F5;border-radius:999px;overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;border-radius:999px}
+.tone-good{background:var(--good)}
+.tone-mid{background:var(--mid)}
+.tone-low{background:var(--low)}
+.tone-none{background:#C3D2D9}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+.pill.good{background:#E6F6EF;color:var(--good)}
+.pill.mid{background:#FFF6D6;color:#8A5D00}
+.pill.low{background:#FDE8E9;color:var(--red)}
+.pill.none{background:#EEF3F5;color:var(--mute)}
+.pill.ok{background:#E6F6EF;color:var(--good)}
+.pill.pend{background:#FFF6D6;color:#8A5D00}
+.hint{color:var(--mute);font-size:12px;margin:4px 2px 0}
+
+/* table */
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.search{flex:1;min-width:240px;position:relative}
+.search input{width:100%;padding:10px 12px 10px 36px;border:1px solid var(--line);border-radius:10px;background:#FBFDFE;outline:none}
+.search input:focus,.controls select:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(41,168,224,.18)}
+.search::before{content:"";position:absolute;left:13px;top:50%;width:12px;height:12px;margin-top:-8px;border:2px solid var(--mute);border-radius:50%}
+.search::after{content:"";position:absolute;left:23px;top:50%;width:6px;height:2px;margin-top:4px;background:var(--mute);transform:rotate(45deg)}
+.controls select{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#FBFDFE;outline:none}
+.tbl{overflow:auto;max-height:620px;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{position:sticky;top:0;background:#F7FAFB;z-index:1;font-weight:600;color:var(--ink2);font-size:12px;white-space:nowrap}
+tbody tr:hover td{background:#F8FCFD}
+td .sub{color:var(--mute);font-size:12px;margin-top:2px}
+.count{color:var(--mute);font-size:12px;margin-top:10px}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+
 /* modal */
-#modal{position:fixed;inset:0;background:rgba(16,24,40,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
-#modal.open{display:flex}
-.mbox{background:#fff;border-radius:12px;max-width:900px;width:100%;max-height:90vh;overflow:auto;padding:20px}
-.mhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
-.mhead h2{margin:0;font-size:17px}
-.mhead button{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
-.mbox ul{margin:12px 0 0;padding-left:18px;font-size:12.5px;color:var(--muted)}
+#modal{position:fixed;inset:0;background:rgba(15,43,54,.45);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+#modal.open{display:flex;animation:fade .15s ease-out}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.mbox{background:#fff;border-radius:18px;max-width:920px;width:100%;max-height:90vh;overflow:auto;padding:22px;box-shadow:0 30px 80px -20px rgba(15,43,54,.5);animation:pop .18s ease-out}
+@keyframes pop{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+.mhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.mhead h2{margin:0;font-size:18px}
+.mhead .sub{color:var(--mute);font-size:12px;margin-top:4px}
+.mhead .x{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 12px;cursor:pointer;color:var(--ink2)}
+.mhead .x:hover{border-color:var(--red);color:var(--red)}
+.mbox ul{margin:14px 0 0;padding:12px 14px 12px 30px;background:#F7FAFB;border-radius:10px;font-size:12.5px;color:var(--ink2)}
+.mbox tfoot td{font-weight:700;background:#F7FAFB}
+
+footer{color:var(--mute);font-size:12px;padding:6px 24px 28px;max-width:1400px;margin:0 auto}
+footer b{color:var(--ink2)}
 </style>
 </head>
 <body>
 
 <div id="login">
   <form class="lbox" id="loginForm">
-    <h1>Dashboard PLN EPI Investasi 2026</h1>
-    <p>Masukkan ID dan password sesuai role kamu.</p>
-    <input type="text" id="uid" placeholder="ID (superadmin / admin / guest)" autocomplete="username" required>
-    <input type="password" id="pw" placeholder="Password" autocomplete="current-password" required>
-    <button type="submit">Masuk</button>
+    <img class="logo" src="assets/logo-pei.png" alt="PLN EPI Investasi">
+    <h1>Dashboard Monitoring 2026</h1>
+    <p>Masuk dengan ID dan password sesuai role kamu.</p>
+    <label class="field"><span>ID</span><input type="text" id="uid" placeholder="superadmin / admin / guest" autocomplete="username" required></label>
+    <label class="field"><span>Password</span><input type="password" id="pw" placeholder="••••••••" autocomplete="current-password" required></label>
+    <button class="btn-primary" type="submit">Masuk</button>
     <div class="err" id="err"></div>
+    <div class="foot">PT PLN EPI Investasi</div>
   </form>
 </div>
 
-<div id="app" style="display:none">
-  <header>
-    <h1>Dashboard PLN EPI Investasi 2026</h1>
-    <span class="role" id="roleLabel"></span>
-    <button class="logout" id="logout">Keluar</button>
+<div id="app">
+  <header class="topbar">
+    <div class="inner">
+      <div class="brand">
+        <img src="assets/logo-pei.png" alt="PLN EPI Investasi">
+        <div class="ttl"><b>Monitoring Biomassa &amp; Pengadaan</b><small>Dashboard 2026</small></div>
+      </div>
+      <div class="spacer"></div>
+      <span class="chip" id="roleLabel"></span>
+      <button class="btn-ghost" id="logout">Keluar</button>
+    </div>
+    <nav class="tabs" id="nav"></nav>
   </header>
-  <nav id="nav"></nav>
   <main id="view"></main>
   <footer>
-    Sumber: Daftar Pengadaan PEI 2026 (Excel) dan 6 laporan harian biomassa (Google Sheets). Angka laporan harian diambil dari tab ringkasan bulanan.
+    Sumber: <b>Daftar Pengadaan PEI 2026</b> (Excel) dan <b>laporan harian biomassa</b> (Google Sheets). Angka biomassa berasal dari tab ringkasan bulanan.
   </footer>
 </div>
 
@@ -119,17 +205,13 @@ const fmtB = n => {
 };
 const pctOf = (a, b) => (b > 0 && a != null) ? (a / b * 100) : null;
 const fmtPct = p => p == null ? "-" : p.toFixed(1) + "%";
-
-async function sha256(text){
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
-}
+const tone = p => p == null ? "none" : p >= 80 ? "good" : p >= 50 ? "mid" : "low";
 
 function bars(id, items){
   const max = Math.max(...items.map(i => i.value), 1);
   document.getElementById(id).innerHTML = items.map(i =>
     `<div class="bar"><div>${esc(i.label)}</div><div class="t"><i style="width:${(i.value / max * 100).toFixed(1)}%"></i></div><div class="n">${esc(i.text)}</div></div>`
-  ).join("");
+  ).join("") || '<div class="empty">Belum ada data</div>';
 }
 
 function bioTotals(p){
@@ -141,7 +223,7 @@ function bioTotals(p){
   return {target: hasT ? target : null, do: d, real: r, truck: t, pct: pctOf(r, hasT ? target : null)};
 }
 
-// ---------- Login ----------
+// ---------- Login (ID & password dibaca dari sheet WEB PEI) ----------
 const LOGIN_SHEET = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTn4zDG0_XpUjxWr8a_kWnSKv2Os4Xbi0sp5_LUwsv2SoF6aV3wKDPvp9UD9rJVLmvDHyw_0yssA5UR/pub?output=csv";
 
 function parseCSV(text){
@@ -163,12 +245,10 @@ function parseCSV(text){
   if (f.length || row.length){ row.push(f); rows.push(row); }
   return rows;
 }
-
 function normRole(r){
   const x = String(r || "").toLowerCase().replace(/\s+/g, "");
   return ["superadmin", "admin", "guest"].includes(x) ? x : null;
 }
-
 async function loadAccounts(){
   const txt = await fetch(LOGIN_SHEET, {cache: "no-store"}).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); });
   const rows = parseCSV(txt);
@@ -180,19 +260,21 @@ async function loadAccounts(){
 
 document.getElementById("loginForm").addEventListener("submit", async e => {
   e.preventDefault();
+  const err = document.getElementById("err");
   const uid = document.getElementById("uid").value.trim().toLowerCase();
   const pw = document.getElementById("pw").value;
+  err.textContent = "Memeriksa...";
   let accounts;
   try { accounts = await loadAccounts(); }
-  catch (err) { document.getElementById("err").textContent = "Gagal memuat data login. Coba lagi."; return; }
+  catch (ex) { err.textContent = "Gagal memuat data login. Coba lagi."; return; }
   const acc = accounts.find(a => a.id.toLowerCase() === uid && a.pw === pw);
-  if (!acc) { document.getElementById("err").textContent = "ID atau password salah."; return; }
+  if (!acc) { err.textContent = "ID atau password salah."; return; }
   role = acc.role;
-  document.getElementById("err").textContent = "";
+  err.textContent = "";
   document.getElementById("pw").value = "";
   document.getElementById("login").style.display = "none";
   document.getElementById("app").style.display = "block";
-  document.getElementById("roleLabel").textContent = "Role: " + ROLE_NAME[role];
+  document.getElementById("roleLabel").textContent = ROLE_NAME[role];
   buildNav();
   setView(MENUS[role][0]);
 });
@@ -201,19 +283,19 @@ document.getElementById("logout").addEventListener("click", () => {
   role = null; view = null;
   document.getElementById("app").style.display = "none";
   document.getElementById("login").style.display = "flex";
+  document.getElementById("view").innerHTML = "";
 });
 
 function buildNav(){
-  document.getElementById("nav").innerHTML = MENUS[role].map(v =>
-    `<button data-v="${v}">${LABEL[v]}</button>`).join("");
+  document.getElementById("nav").innerHTML = MENUS[role].map(v => `<button data-v="${v}">${LABEL[v]}</button>`).join("");
   document.querySelectorAll("#nav button").forEach(b => b.addEventListener("click", () => setView(b.dataset.v)));
 }
-
 function setView(v){
   if (!MENUS[role].includes(v)) return;
   view = v;
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("active", b.dataset.v === v));
   const el = document.getElementById("view");
+  window.scrollTo({top: 0});
   if (v === "ringkasan") renderRingkasan(el);
   if (v === "biomassa") renderBiomassa(el);
   if (v === "pengadaan") renderPengadaan(el);
@@ -226,16 +308,17 @@ function renderRingkasan(el){
   const targetAll = sum(bt.map(b => b.target || 0));
   const kontrakAll = PENG.flatMap(p => p.kontrak);
   el.innerHTML = `
+    <div class="page-title"><div><h2>Ringkasan keseluruhan</h2><p>Biomassa dan pengadaan dalam satu pandangan</p></div></div>
     <section class="kpis">
-      <div class="kpi"><div class="l">Realisasi biomassa (kg)</div><div class="v">${fmtN(realAll)}</div></div>
-      <div class="kpi"><div class="l">Target biomassa (kg)</div><div class="v">${fmtN(targetAll)}</div></div>
-      <div class="kpi"><div class="l">Realisasi / target</div><div class="v">${fmtPct(pctOf(realAll, targetAll))}</div></div>
+      <div class="kpi"><div class="l">Realisasi biomassa</div><div class="v">${fmtN(realAll)} kg</div></div>
+      <div class="kpi y"><div class="l">Target biomassa</div><div class="v">${fmtN(targetAll)} kg</div></div>
+      <div class="kpi b"><div class="l">Realisasi / target</div><div class="v">${fmtPct(pctOf(realAll, targetAll))}</div></div>
       <div class="kpi"><div class="l">Total pengadaan</div><div class="v">${PENG.length}</div></div>
-      <div class="kpi"><div class="l">Total nilai kontrak</div><div class="v">${fmtB(sum(kontrakAll.map(k => k.nilai)))}</div></div>
+      <div class="kpi r"><div class="l">Total nilai kontrak</div><div class="v">${fmtB(sum(kontrakAll.map(k => k.nilai)))}</div></div>
     </section>
     <section class="grid2">
-      <div class="card" style="margin-bottom:0"><h2>Realisasi biomassa per PLTU (kg)</h2><div id="rBio"></div></div>
-      <div class="card" style="margin-bottom:0"><h2>Nilai kontrak pengadaan per PLTU</h2><div id="rPeng"></div></div>
+      <div class="panel"><h3>Realisasi biomassa per PLTU (kg)</h3><div id="rBio"></div></div>
+      <div class="panel"><h3>Nilai kontrak pengadaan per PLTU</h3><div id="rPeng"></div></div>
     </section>`;
   bars("rBio", BIO.map((p, i) => ({label: p.name, value: bt[i].real, text: fmtN(bt[i].real) + " kg"})));
   const pm = {};
@@ -249,32 +332,33 @@ function renderBiomassa(el){
   const realAll = sum(bt.map(b => b.real));
   const targetAll = sum(bt.map(b => b.target || 0));
   el.innerHTML = `
+    <div class="page-title"><div><h2>Biomassa</h2><p>Realisasi pasokan per PLTU. Klik kartu untuk melihat detail bulanan.</p></div></div>
     <section class="kpis">
-      <div class="kpi"><div class="l">Realisasi (kg)</div><div class="v">${fmtN(realAll)}</div></div>
-      <div class="kpi"><div class="l">Target (kg)</div><div class="v">${fmtN(targetAll)}</div></div>
-      <div class="kpi"><div class="l">Realisasi / target</div><div class="v">${fmtPct(pctOf(realAll, targetAll))}</div></div>
+      <div class="kpi"><div class="l">Realisasi</div><div class="v">${fmtN(realAll)} kg</div></div>
+      <div class="kpi y"><div class="l">Target</div><div class="v">${fmtN(targetAll)} kg</div></div>
+      <div class="kpi b"><div class="l">Realisasi / target</div><div class="v">${fmtPct(pctOf(realAll, targetAll))}</div></div>
       <div class="kpi"><div class="l">Jumlah truck</div><div class="v">${fmtN(sum(bt.map(b => b.truck)))}</div></div>
-      <div class="kpi"><div class="l">Jumlah PLTU / lokasi</div><div class="v">${BIO.length}</div></div>
+      <div class="kpi"><div class="l">PLTU / lokasi</div><div class="v">${BIO.length}</div></div>
     </section>
     <section class="cards">
       ${BIO.map((p, i) => `
         <button class="pl" onclick="openDetail(${i})">
-          <h3>${esc(p.name)}</h3>
-          <div class="sub">${esc(p.jenis)}</div>
-          <div class="big">${fmtN(bt[i].real)} kg</div>
-          <div class="sub">Target ${fmtN(bt[i].target)} kg · ${fmtPct(bt[i].pct)} · ${fmtN(bt[i].truck)} truck</div>
-          <div class="prog"><i style="width:${Math.min(100, bt[i].pct || 0).toFixed(1)}%"></i></div>
+          <div class="head"><div><h4>${esc(p.name)}</h4><div class="jenis">${esc(p.jenis)}</div></div>
+            <span class="pill ${tone(bt[i].pct)}">${fmtPct(bt[i].pct)}</span></div>
+          <div class="big">${fmtN(bt[i].real)}<small>kg realisasi</small></div>
+          <div class="meta"><span>Target ${fmtN(bt[i].target)} kg</span><span>${fmtN(bt[i].truck)} truck</span></div>
+          <div class="prog"><i class="tone-${tone(bt[i].pct)}" style="width:${Math.min(100, bt[i].pct || 0).toFixed(1)}%;display:block;height:100%"></i></div>
         </button>`).join("")}
     </section>
-    <div class="sub">Klik satu PLTU untuk melihat detail bulanan.</div>`;
+    <div class="hint">Persentase dihitung dari realisasi dibagi target. Untuk PLTU tanpa target, persen tidak ditampilkan.</div>`;
 }
 
 function openDetail(i){
   const p = BIO[i], t = bioTotals(p);
   document.getElementById("mbox").innerHTML = `
     <div class="mhead">
-      <div><h2>${esc(p.name)}</h2><div class="sub">${esc(p.jenis)} · sumber: ${esc(p.src)}</div></div>
-      <button onclick="closeModal()">Tutup</button>
+      <div><h2>${esc(p.name)}</h2><div class="sub">${esc(p.jenis)} · ${esc(p.src)}</div></div>
+      <button class="x" onclick="closeModal()">Tutup</button>
     </div>
     <div class="tbl" style="max-height:420px"><table>
       <thead><tr><th>Bulan</th><th class="num">Target (kg)</th><th class="num">DO (kg)</th><th class="num">Realisasi (kg)</th><th class="num">%</th><th class="num">Truck</th></tr></thead>
@@ -284,16 +368,17 @@ function openDetail(i){
           <td class="num">${fmtN(r[1])}</td>
           <td class="num">${fmtN(r[2])}</td>
           <td class="num">${fmtN(r[3])}</td>
-          <td class="num">${fmtPct(pctOf(r[3], r[1]))}</td>
+          <td class="num"><span class="pill ${tone(pctOf(r[3], r[1]))}">${fmtPct(pctOf(r[3], r[1]))}</span></td>
           <td class="num">${fmtN(r[4])}</td>
         </tr>`).join("")}
-        <tr><td><b>Total</b></td><td class="num"><b>${fmtN(t.target)}</b></td><td class="num"><b>${fmtN(t.do)}</b></td><td class="num"><b>${fmtN(t.real)}</b></td><td class="num"><b>${fmtPct(t.pct)}</b></td><td class="num"><b>${fmtN(t.truck)}</b></td></tr>
       </tbody>
+      <tfoot><tr><td>Total</td><td class="num">${fmtN(t.target)}</td><td class="num">${fmtN(t.do)}</td><td class="num">${fmtN(t.real)}</td><td class="num">${fmtPct(t.pct)}</td><td class="num">${fmtN(t.truck)}</td></tr></tfoot>
     </table></div>
     ${p.notes && p.notes.length ? `<ul>${p.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}`;
   document.getElementById("modal").classList.add("open");
 }
 function closeModal(){ document.getElementById("modal").classList.remove("open"); }
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 
 // ---------- Pengadaan (admin & superadmin) ----------
 function renderPengadaan(el){
@@ -302,25 +387,26 @@ function renderPengadaan(el){
   PENG.forEach(p => { if (!p.kontrak.length) lines.push({p, k: null}); else p.kontrak.forEach(k => lines.push({p, k})); });
   const pltuKeys = [...new Set(PENG.map(p => p.pltu || "Belum diisi"))].sort();
   el.innerHTML = `
+    <div class="page-title"><div><h2>Pengadaan</h2><p>Daftar pengadaan, mitra, dan kontrak PT PLN EPI Investasi 2026</p></div></div>
     <section class="kpis">
       <div class="kpi"><div class="l">Total pengadaan</div><div class="v">${PENG.length}</div></div>
       <div class="kpi"><div class="l">Sudah ada kontrak</div><div class="v">${PENG.filter(p => p.kontrak.length).length}</div></div>
-      <div class="kpi"><div class="l">Jumlah kontrak / mitra</div><div class="v">${kontrakAll.length}</div></div>
-      <div class="kpi"><div class="l">Total nilai kontrak</div><div class="v">${fmtB(sum(kontrakAll.map(k => k.nilai)))}</div></div>
-      <div class="kpi"><div class="l">Total nilai RAB</div><div class="v">${fmtB(sum(PENG.map(p => p.rab)))}</div></div>
-      <div class="kpi"><div class="l">Dokumen penawaran Done</div><div class="v">${kontrakAll.filter(k => k.done).length} / ${kontrakAll.length}</div></div>
+      <div class="kpi b"><div class="l">Kontrak / mitra</div><div class="v">${kontrakAll.length}</div></div>
+      <div class="kpi r"><div class="l">Total nilai kontrak</div><div class="v">${fmtB(sum(kontrakAll.map(k => k.nilai)))}</div></div>
+      <div class="kpi y"><div class="l">Total nilai RAB</div><div class="v">${fmtB(sum(PENG.map(p => p.rab)))}</div></div>
+      <div class="kpi"><div class="l">Dokumen Done</div><div class="v">${kontrakAll.filter(k => k.done).length}<span class="s"> / ${kontrakAll.length}</span></div></div>
     </section>
     <section class="grid2">
-      <div class="card" style="margin-bottom:0"><h2>Nilai kontrak per PLTU / lokasi (jumlah pengadaan)</h2><div id="pPltu"></div></div>
-      <div class="card" style="margin-bottom:0"><h2>Jumlah pengadaan per metode</h2><div id="pMetode"></div></div>
+      <div class="panel"><h3>Nilai kontrak per PLTU / lokasi</h3><div id="pPltu"></div></div>
+      <div class="panel"><h3>Jumlah pengadaan per metode</h3><div id="pMetode"></div></div>
     </section>
-    <section class="card" style="margin-top:20px">
-      <h2>Daftar pengadaan dan kontrak</h2>
+    <section class="panel">
+      <h3>Daftar pengadaan dan kontrak</h3>
       <div class="controls">
-        <input id="q" type="search" placeholder="Cari nama pengadaan, mitra, nomor kontrak...">
+        <label class="search"><input id="q" type="search" placeholder="Cari nama pengadaan, mitra, atau nomor kontrak"></label>
         <select id="fStatus">
           <option value="">Semua status dokumen</option>
-          <option value="done">Dokumen penawaran Done</option>
+          <option value="done">Dokumen Done</option>
           <option value="pend">Belum Done / kosong</option>
         </select>
         <select id="fPltu"><option value="">Semua PLTU / lokasi</option>
@@ -360,17 +446,17 @@ function renderPengadaan(el){
       if (pl && (p.pltu || "Belum diisi") !== pl) return false;
       return true;
     });
-    document.getElementById("tb").innerHTML = rows.map(({p, k}) => `
+    document.getElementById("tb").innerHTML = rows.length ? rows.map(({p, k}) => `
       <tr>
         <td>${esc(p.id)}</td><td>${esc(p.nama)}</td><td>${esc(p.jenis || "-")}</td><td>${esc(p.metode || "-")}</td><td>${esc(p.pltu || "-")}</td>
         <td class="num">${fmtRp(p.rab)}</td>
         <td>${k ? esc(k.mitra || "-") : '<span class="sub">Belum ada kontrak</span>'}${k && k.nokontrak ? `<div class="sub">${esc(k.nokontrak)}</div>` : ""}</td>
         <td>${esc(k ? (k.tgl || "-") : "-")}</td>
         <td class="num">${k ? fmtRp(k.nilai) : "-"}</td>
-        <td>${k && k.done ? '<span class="badge b-ok">Done</span>' : '<span class="badge b-pend">Belum</span>'}</td>
+        <td>${k && k.done ? '<span class="pill ok">Done</span>' : '<span class="pill pend">Belum</span>'}</td>
         <td>${esc(k && k.ket ? k.ket : (p.kontrak.length ? "" : "-"))}</td>
-      </tr>`).join("");
-    document.getElementById("count").textContent = rows.length + " baris ditampilkan dari " + lines.length + " baris";
+      </tr>`).join("") : `<tr><td colspan="11" class="empty">Tidak ada data yang cocok dengan filter.</td></tr>`;
+    document.getElementById("count").textContent = rows.length + " dari " + lines.length + " baris";
   }
   ["q", "fStatus", "fPltu"].forEach(id =>
     document.getElementById(id).addEventListener(id === "q" ? "input" : "change", renderTable));
