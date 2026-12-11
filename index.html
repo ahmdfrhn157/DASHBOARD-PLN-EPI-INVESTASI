@@ -762,8 +762,8 @@ function pengBody(id){
     </div>
     <h4 class="nh">Kontrak</h4>
     <div class="tbl"><table>
-      <thead><tr><th>No kontrak</th><th>Mitra</th><th>Tanggal</th><th class="num">Nilai</th><th>Dokumen</th></tr></thead>
-      <tbody>${p.kontrak.map(k => `<tr><td>${esc(k.nokontrak || "-")}</td><td>${esc(k.mitra || "-")}</td><td>${esc(k.tgl || "-")}</td><td class="num">${fmtRp(k.nilai)}</td><td>${k.done ? '<span class="pill ok">Done</span>' : '<span class="pill pend">Belum</span>'}</td></tr>`).join("") || `<tr><td colspan="5" class="empty">Belum ada kontrak</td></tr>`}</tbody>
+      <thead><tr><th>No kontrak</th><th>Mitra</th><th>Tanggal</th><th class="num">Nilai</th></tr></thead>
+      <tbody>${p.kontrak.map(k => `<tr><td>${esc(k.nokontrak || "-")}</td><td>${esc(k.mitra || "-")}</td><td>${esc(k.tgl || "-")}</td><td class="num">${fmtRp(k.nilai)}</td></tr>`).join("") || `<tr><td colspan="5" class="empty">Belum ada kontrak</td></tr>`}</tbody>
     </table></div>
     ${p.kontrak.some(k => k.ket) ? `<div class="notes">${p.kontrak.filter(k => k.ket).map(k => `<div>• ${esc(k.ket)}</div>`).join("")}</div>` : ""}`;
 }
@@ -963,10 +963,8 @@ function renderPengadaan(el){
       <div class="kpi c-blue" tabindex="0" data-action="kpi" data-kpi="peng-kontrak"><div class="l">Kontrak / mitra</div><div class="v">${kontrakAll.length}</div><div class="s">${PENG.filter(p => p.kontrak.length).length} pengadaan sudah ada kontrak</div></div>
       <div class="kpi c-rust" tabindex="0" data-action="kpi" data-kpi="peng-nilai"><div class="l">Total nilai kontrak</div><div class="v">${fmtB(sum(kontrakAll.map(k => k.nilai)))}</div><div class="s">Diurutkan dari nilai tertinggi</div></div>
       <div class="kpi c-gold" tabindex="0" data-action="kpi" data-kpi="peng-rab"><div class="l">Total nilai RAB</div><div class="v">${fmtB(sum(PENG.map(p => p.rab)))}</div><div class="s">Rencana anggaran</div></div>
-      <div class="kpi" tabindex="0" data-action="kpi" data-kpi="peng-done"><div class="l">Dokumen Done</div><div class="v">${dn}<span class="s" style="font-size:14px;font-weight:600"> / ${kontrakAll.length}</span></div><div class="s">Klik untuk daftar</div></div>
       <div class="kpi c-bark"><div class="l">Tampil</div><div class="v">${rows.length}</div><div class="s">Baris setelah filter</div></div>
     </section>
-    <section class="panel accent-gold panel-center"><h3>Status dokumen penawaran</h3><div class="ps">Klik irisan atau legenda untuk melihat kontrak di dalamnya</div><div id="pDonut"></div></section>
     <section class="grid2">
       <div class="panel accent-blue"><h3>Nilai kontrak per PLTU / lokasi</h3><div class="ps">Klik baris untuk memfilter tabel ke PLTU itu</div><div id="pPltu"></div></div>
       <div class="panel accent-bark"><h3>Jumlah pengadaan per metode</h3><div class="ps">Pengadaan langsung, tender, dan lainnya</div><div id="pMetode"></div></div>
@@ -975,18 +973,13 @@ function renderPengadaan(el){
       <h3>Daftar pengadaan dan kontrak</h3>
       <div class="ps">Klik baris untuk melihat detail. Klik judul kolom untuk mengurutkan.</div>
       <div class="controls">
-        <select id="fStatus">
-          <option value="">Semua status dokumen</option>
-          <option value="done"${ST.statusF === "done" ? " selected" : ""}>Dokumen Done</option>
-          <option value="pend"${ST.statusF === "pend" ? " selected" : ""}>Belum Done / kosong</option>
-        </select>
         <select id="fPltu"><option value="">Semua PLTU / lokasi</option>
           ${pltuKeys.map(k => `<option value="${esc(k)}"${ST.pltuF === k ? " selected" : ""}>${esc(k)}</option>`).join("")}</select>
       </div>
       <div class="tbl"><table>
         <thead><tr>
           ${sortTh("id", "No BA")}${sortTh("nama", "Nama pengadaan")}<th>Metode</th><th>PLTU</th>
-          ${sortTh("rab", "Nilai RAB")}<th>Mitra &amp; no. kontrak</th>${sortTh("tgl", "Tanggal")}${sortTh("nilai", "Nilai kontrak")}<th>Dokumen</th>
+          ${sortTh("rab", "Nilai RAB")}<th>Mitra &amp; no. kontrak</th>${sortTh("tgl", "Tanggal")}${sortTh("nilai", "Nilai kontrak")}
         </tr></thead>
         <tbody>${rows.map(({p, k}) => `
           <tr class="clickable" data-action="peng" data-id="${esc(p.id)}">
@@ -995,15 +988,10 @@ function renderPengadaan(el){
             <td>${k ? esc(k.mitra || "-") : '<span class="sub">Belum ada kontrak</span>'}${k && k.nokontrak ? `<div class="sub">${esc(k.nokontrak)}</div>` : ""}</td>
             <td>${esc(k ? (k.tgl || "-") : "-")}</td>
             <td class="num">${k ? fmtRp(k.nilai) : "-"}</td>
-            <td>${k && k.done ? '<span class="pill ok">Done</span>' : '<span class="pill pend">Belum</span>'}</td>
-          </tr>`).join("") || `<tr><td colspan="9" class="empty">Tidak ada data yang cocok dengan filter</td></tr>`}</tbody>
+          </tr>`).join("") || `<tr><td colspan="8" class="empty">Tidak ada data yang cocok dengan filter</td></tr>`}</tbody>
       </table></div>
       <div class="count">${rows.length} baris ditampilkan${ST.statusF || ST.pltuF || ST.q ? " (difilter)" : ""}</div>
     </section>`;
-  drawDonut("pDonut", [
-    {key: "done", label: "Dokumen Done", value: dn, color: "#3f7d3a"},
-    {key: "pend", label: "Belum Done / kosong", value: dp, color: "#d9a441"}
-  ]);
   const pm = {};
   PENG.forEach(p => { const k = p.pltu || "Tanpa PLTU"; pm[k] = pm[k] || {v: 0, n: 0}; pm[k].n++; pm[k].v += sum(p.kontrak.map(x => x.nilai)); });
   bars("pPltu", Object.entries(pm).sort((a, b) => b[1].v - a[1].v).map(([k, o], i) => ({label: `${k} (${o.n})`, value: o.v, text: fmtB(o.v), color: COLORS[i % COLORS.length], attr: `data-action="setPltu" data-v="${esc(k)}"`, tip: k + ": " + fmtB(o.v)})));
