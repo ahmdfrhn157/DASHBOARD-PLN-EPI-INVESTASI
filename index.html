@@ -457,6 +457,15 @@ body.dark .tip::first-line{color:#fff}
 /* ---------- v7.5 judul panel donut di tengah ---------- */
 .panel-center{text-align:center}
 .panel-center h3,.panel-center .ps{text-align:center}
+
+/* ---------- v8 halaman input ---------- */
+.iform{display:grid;gap:12px}
+.iform label{display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.iform input,.iform select{height:40px;padding:0 12px;border:1px solid var(--line2);border-radius:10px;background:#fff;font:inherit;font-size:14px;text-transform:none;letter-spacing:0;color:var(--ink)}
+.iform input:focus,.iform select:focus{border-color:var(--sand2);box-shadow:0 0 0 4px rgba(217,164,65,.2);outline:none}
+body.dark .iform input,body.dark .iform select{background:#2c2116}
+.formmsg{font-size:13px;min-height:18px;color:var(--ink2)}
+.formmsg.ok{color:var(--moss3)} .formmsg.err{color:var(--rust)}
 </style>
 </head>
 <body>
@@ -520,10 +529,10 @@ const APP = {"peng": {"pengadaan": [{"id": "001", "nama": "Pengadaan Bahan Bakar
 const PENG = APP.peng.pengadaan;
 const BIO = APP.bio;
 const AUTOSAVE_MIN = 2;
-const MENUS = {superadmin:['ringkasan','biomassa','pengadaan'], admin:['biomassa','pengadaan'], guest:['biomassa']};
-const LABEL = {ringkasan:'Ringkasan', biomassa:'Biomassa', pengadaan:'Pengadaan'};
-const EYEBROW = {ringkasan:'PLN EPI Investasi · Ringkasan', biomassa:'PLN EPI Investasi · Biomassa Sawdust', pengadaan:'PLN EPI Investasi · Pengadaan'};
-const TITLE = {ringkasan:'Ringkasan keseluruhan', biomassa:'Pasokan biomassa per PLTU', pengadaan:'Pengadaan dan kontrak'};
+const MENUS = {superadmin:['ringkasan','biomassa','pengadaan','input'], admin:['biomassa','pengadaan','input'], guest:['biomassa']};
+const LABEL = {ringkasan:'Ringkasan', biomassa:'Biomassa', pengadaan:'Pengadaan', input:'Input & Invoice'};
+const EYEBROW = {ringkasan:'PLN EPI Investasi · Ringkasan', biomassa:'PLN EPI Investasi · Biomassa Sawdust', pengadaan:'PLN EPI Investasi · Pengadaan', input:'PLN EPI Investasi · Input mitra'};
+const TITLE = {ringkasan:'Ringkasan keseluruhan', biomassa:'Pasokan biomassa per PLTU', pengadaan:'Pengadaan dan kontrak', input:'Input realisasi & rekap invoice'};
 const ROLE_NAME = {superadmin:'Superadmin', admin:'Admin', guest:'Guest'};
 const COLORS = ['#3f7d3a','#29A8E0','#d9a441','#a8432a','#8b5e34','#045C75','#7b5ea7'];
 const MON = {januari:1,februari:2,maret:3,april:4,mei:5,juni:6,juli:7,agustus:8,september:9,oktober:10,november:11,desember:12};
@@ -999,6 +1008,88 @@ function renderPengadaan(el){
   bars("pMetode", Object.entries(mm).sort((a, b) => b[1] - a[1]).map(([k, n], i) => ({label: k, value: n, text: n + " pengadaan", color: COLORS[(i + 2) % COLORS.length], tip: k + ": " + n + " pengadaan"})));
 }
 
+// ---------- Input mitra & rekap invoice ----------
+// Isi setelah Apps Script di-deploy (lihat apps-script/Code.gs). Kosong = tombol kirim tidak aktif.
+const INPUT_ENDPOINT = "";
+const INVOICE_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRnhq0gN5gNMrl-3FV1KZZNXo9RHJPSWHU0zGTY_gJN9od8ZdkJ9m4PmZXIXVNgERqCjwJbDAgY96yv/pub?output=csv";
+const INV_STATUS = ["Belum masuk","Verifikasi","Revisi","Lengkap"];
+const AIF_STATUS = ["Belum AIF","Sudah AIF"];
+function renderInput(el){
+  el.innerHTML = `
+    <section class="grid2">
+      <div class="panel accent-gold">
+        <h3>Realisasi harian</h3>
+        <div class="ps">Isi realisasi harian per PLTU. Data masuk ke tab REALISASI.</div>
+        <form class="iform" id="fReal">
+          <label>Tanggal<input type="date" name="tanggal" required></label>
+          <label>PLTU<select name="pltu" required>${BIO.map(b => `<option>${esc(b.name)}</option>`).join("")}</select></label>
+          <label>Realisasi (kg)<input type="number" name="realisasi_kg" min="0" required></label>
+          <label>Jumlah truck<input type="number" name="truck" min="0"></label>
+          <label>Keterangan<input type="text" name="keterangan" maxlength="200"></label>
+          <button class="btn-solid" type="submit">Kirim realisasi</button>
+          <div class="formmsg" id="mReal"></div>
+        </form>
+      </div>
+      <div class="panel accent-blue">
+        <h3>Invoice</h3>
+        <div class="ps">Isi invoice yang sudah dikirim ke EPI. Jangan isi nomor rekening di sini.</div>
+        <form class="iform" id="fInv">
+          <label>Mitra<input type="text" name="mitra" required maxlength="120"></label>
+          <label>No. invoice<input type="text" name="no_invoice" required maxlength="80"></label>
+          <label>Tanggal invoice<input type="date" name="tanggal_invoice" required></label>
+          <label>Nilai (Rp)<input type="number" name="nilai" min="0" required></label>
+          <label>Status verifikasi<select name="status">${INV_STATUS.map(x => `<option>${x}</option>`).join("")}</select></label>
+          <label>Status AIF<select name="status_aif">${AIF_STATUS.map(x => `<option>${x}</option>`).join("")}</select></label>
+          <label>Tanggal bayar<input type="date" name="tanggal_bayar"></label>
+          <button class="btn-solid" type="submit">Kirim invoice</button>
+          <div class="formmsg" id="mInv"></div>
+        </form>
+      </div>
+    </section>
+    <section class="panel">
+      <h3>Rekap invoice</h3>
+      <div class="ps">Dibaca dari sheet hasil input. Status ditampilkan apa adanya.</div>
+      <div id="invTbl" class="empty">Memuat rekap...</div>
+    </section>`;
+  document.getElementById("fReal").addEventListener("submit", e => submitInput(e, "realisasi", "mReal"));
+  document.getElementById("fInv").addEventListener("submit", e => submitInput(e, "invoice", "mInv"));
+  loadInvoiceTable();
+}
+async function submitInput(e, sheet, msgId){
+  e.preventDefault();
+  const msg = document.getElementById(msgId), f = e.target;
+  if (!INPUT_ENDPOINT){ msg.textContent = "Belum terhubung: endpoint input belum diisi."; msg.className = "formmsg err"; return; }
+  const row = Object.fromEntries(new FormData(f).entries());
+  msg.textContent = "Mengirim..."; msg.className = "formmsg";
+  try {
+    // mode no-cors: respons tidak bisa dibaca, jadi cek tab sheet untuk memastikan baris masuk
+    await fetch(INPUT_ENDPOINT, {method: "POST", mode: "no-cors", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({sheet, row, at: new Date().toISOString()})});
+    msg.textContent = "Terkirim. Cek tab sheet untuk memastikan baris sudah masuk."; msg.className = "formmsg ok";
+    f.reset();
+  } catch (ex){
+    msg.textContent = "Gagal mengirim. Coba lagi."; msg.className = "formmsg err";
+  }
+}
+async function loadInvoiceTable(){
+  const box = document.getElementById("invTbl");
+  try {
+    const txt = await fetch(INVOICE_CSV, {cache: "no-store"}).then(r => { if (!r.ok) throw new Error(); return r.text(); });
+    const rows = parseCSV(txt).filter(r => r.some(c => c && c.trim()));
+    if (rows.length < 2){ box.className = "empty"; box.textContent = "Belum ada invoice yang masuk."; return; }
+    const head = rows[0], body = rows.slice(1);
+    const si = head.findIndex(h => /status/i.test(h) && !/aif/i.test(h));
+    box.className = "";
+    box.innerHTML = `<div class="tbl"><table><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead>
+      <tbody>${body.map(r => `<tr>${head.map((_, i) => {
+        const v = r[i] || "";
+        if (i === si) return `<td><span class="pill ${/lengkap|sudah/i.test(v) ? "ok" : /revisi/i.test(v) ? "low" : /verif/i.test(v) ? "mid" : "pend"}">${esc(v || "-")}</span></td>`;
+        return `<td>${esc(v)}</td>`;
+      }).join("")}</tr>`).join("")}</tbody></table></div>`;
+  } catch (ex){
+    box.className = "empty"; box.textContent = "Rekap belum bisa dimuat.";
+  }
+}
+
 // ---------- Kontrol utama ----------
 function render(){
   const pg = !!ST.page;
@@ -1014,11 +1105,12 @@ function render(){
   if (ST.view === "ringkasan") renderRingkasan(el);
   if (ST.view === "biomassa") renderBiomassa(el);
   if (ST.view === "pengadaan") renderPengadaan(el);
+  if (ST.view === "input") renderInput(el);
   queueSave();
   updateBell(alerts().length);
 }
 function renderNavCounts(){
-  const cnt = {biomassa: BIO.length, pengadaan: pengLines().length, ringkasan: ""};
+  const cnt = {biomassa: BIO.length, pengadaan: pengLines().length, ringkasan: "", input: ""};
   document.querySelectorAll("#nav button").forEach(b => {
     const c = cnt[b.dataset.v];
     b.innerHTML = LABEL[b.dataset.v] + (c !== "" ? ` <span class="cnt">${c}</span>` : "");
