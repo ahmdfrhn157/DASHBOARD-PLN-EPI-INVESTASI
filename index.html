@@ -781,8 +781,8 @@ function listRows(p){
 const LIST_TITLE = {"peng-total":"Total pengadaan","peng-kontrak":"Kontrak / mitra","peng-nilai":"Total nilai kontrak","peng-rab":"Total nilai RAB","peng-done":"Dokumen Done"};
 function listTable(rows){
   return `<div class="tbl"><table>
-    <thead><tr><th>No BA</th><th>Nama pengadaan</th><th>Mitra</th><th>Tanggal</th><th class="num">Nilai kontrak</th><th class="num">RAB</th></tr></thead>
-    <tbody>${rows.map(({p, k}) => `<tr class="clickable" data-action="peng" data-id="${esc(p.id)}"><td>${esc(p.id)}</td><td>${esc(p.nama)}</td><td>${esc(k ? (k.mitra || "-") : "-")}</td><td>${esc(k ? (k.tgl || "-") : "-")}</td><td class="num">${fmtRp(k ? k.nilai : null)}</td><td class="num">${fmtRp(p.rab)}</td></tr>`).join("") || `<tr><td colspan="6" class="empty">Tidak ada data pada rentang ini</td></tr>`}</tbody>
+    <thead><tr><th>No BA</th><th>Nama pengadaan</th><th>Mitra</th><th>Tanggal</th><th class="num">Nilai kontrak</th></tr></thead>
+    <tbody>${rows.map(({p, k}) => `<tr class="clickable" data-action="peng" data-id="${esc(p.id)}"><td>${esc(p.id)}</td><td>${esc(p.nama)}</td><td>${esc(k ? (k.mitra || "-") : "-")}</td><td>${esc(k ? (k.tgl || "-") : "-")}</td><td class="num">${fmtRp(k ? k.nilai : null)}</td></tr>`).join("") || `<tr><td colspan="5" class="empty">Tidak ada data pada rentang ini</td></tr>`}</tbody>
   </table></div>`;
 }
 function pageInfo(p){
@@ -979,16 +979,15 @@ function renderPengadaan(el){
       <div class="tbl"><table>
         <thead><tr>
           ${sortTh("id", "No BA")}${sortTh("nama", "Nama pengadaan")}<th>Metode</th><th>PLTU</th>
-          ${sortTh("rab", "Nilai RAB")}<th>Mitra &amp; no. kontrak</th>${sortTh("tgl", "Tanggal")}${sortTh("nilai", "Nilai kontrak")}
+          <th>Mitra &amp; no. kontrak</th>${sortTh("tgl", "Tanggal")}${sortTh("nilai", "Nilai kontrak")}
         </tr></thead>
         <tbody>${rows.map(({p, k}) => `
           <tr class="clickable" data-action="peng" data-id="${esc(p.id)}">
             <td>${esc(p.id)}</td><td style="max-width:320px">${esc(p.nama)}</td><td>${esc(p.metode || "-")}</td><td>${esc(p.pltu || "-")}</td>
-            <td class="num">${fmtRp(p.rab)}</td>
             <td>${k ? esc(k.mitra || "-") : '<span class="sub">Belum ada kontrak</span>'}${k && k.nokontrak ? `<div class="sub">${esc(k.nokontrak)}</div>` : ""}</td>
             <td>${esc(k ? (k.tgl || "-") : "-")}</td>
             <td class="num">${k ? fmtRp(k.nilai) : "-"}</td>
-          </tr>`).join("") || `<tr><td colspan="8" class="empty">Tidak ada data yang cocok dengan filter</td></tr>`}</tbody>
+          </tr>`).join("") || `<tr><td colspan="7" class="empty">Tidak ada data yang cocok dengan filter</td></tr>`}</tbody>
       </table></div>
       <div class="count">${rows.length} baris ditampilkan${ST.statusF || ST.pltuF || ST.q ? " (difilter)" : ""}</div>
     </section>`;
