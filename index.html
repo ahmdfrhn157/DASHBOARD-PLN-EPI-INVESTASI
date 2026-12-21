@@ -990,16 +990,17 @@ function renderPengadaan(el){
       <div class="tbl"><table>
         <thead><tr>
           ${sortTh("id", "No BA")}${sortTh("nama", "Nama pengadaan")}<th>Metode</th><th>PLTU</th>
-          <th>Mitra &amp; no. kontrak</th>${sortTh("tgl", "Tanggal")}<th>Sisa jangka waktu</th>${sortTh("nilai", "Nilai kontrak")}
+          <th>Mitra &amp; no. kontrak</th>${sortTh("tgl", "Tanggal")}<th>Jangka waktu</th><th>Sisa jangka waktu</th>${sortTh("nilai", "Nilai kontrak")}
         </tr></thead>
         <tbody>${rows.map(({p, k}) => `
           <tr class="clickable" data-action="peng" data-id="${esc(p.id)}">
             <td>${esc(p.id)}</td><td style="max-width:320px">${esc(p.nama)}</td><td>${esc(p.metode || "-")}</td><td>${esc(p.pltu || "-")}</td>
             <td>${k ? esc(k.mitra || "-") : '<span class="sub">Belum ada kontrak</span>'}${k && k.nokontrak ? `<div class="sub">${esc(k.nokontrak)}${k.amandemen ? " · amd. " + esc(k.amandemen) : ""}</div>` : ""}</td>
             <td>${esc(k ? (k.tgl || "-") : "-")}</td>
+            <td>${esc(k ? (k.jangka || "-") : "-")}</td>
             <td>${sisaTxt(k)}</td>
             <td class="num">${k ? fmtRp(k.nilai) : "-"}</td>
-          </tr>`).join("") || `<tr><td colspan="8" class="empty">Tidak ada data yang cocok dengan filter</td></tr>`}</tbody>
+          </tr>`).join("") || `<tr><td colspan="9" class="empty">Tidak ada data yang cocok dengan filter</td></tr>`}</tbody>
       </table></div>
       <div class="count">${rows.length} baris ditampilkan${ST.statusF || ST.pltuF || ST.q ? " (difilter)" : ""}</div>
     </section>`;
