@@ -529,10 +529,10 @@ const APP = {"peng": {"pengadaan": [{"id": "001", "nama": "Pengadaan Bahan Bakar
 let PENG = APP.peng.pengadaan;
 const BIO = APP.bio;
 const AUTOSAVE_MIN = 2;
-const MENUS = {superadmin:['ringkasan','biomassa','pengadaan','input'], admin:['biomassa','pengadaan','input'], guest:['biomassa','input'], mitra:['input']};
-const LABEL = {ringkasan:'Ringkasan', biomassa:'Biomassa', pengadaan:'Pengadaan', input:'Input & Invoice'};
-const EYEBROW = {ringkasan:'PLN EPI Investasi · Ringkasan', biomassa:'PLN EPI Investasi · Biomassa Sawdust', pengadaan:'PLN EPI Investasi · Pengadaan', input:'PLN EPI Investasi · Input mitra'};
-const TITLE = {ringkasan:'Ringkasan keseluruhan', biomassa:'Pasokan biomassa per PLTU', pengadaan:'Pengadaan dan kontrak', input:'Input realisasi & rekap invoice'};
+const MENUS = {superadmin:['ringkasan','biomassa','pengadaan','invoice','input'], admin:['biomassa','pengadaan','invoice','input'], guest:['biomassa','input'], mitra:['invoice','input']};
+const LABEL = {ringkasan:'Ringkasan', biomassa:'Biomassa', pengadaan:'Pengadaan', invoice:'Invoice', input:'Input mitra'};
+const EYEBROW = {ringkasan:'PLN EPI Investasi · Ringkasan', biomassa:'PLN EPI Investasi · Biomassa Sawdust', pengadaan:'PLN EPI Investasi · Pengadaan', invoice:'PLN EPI Investasi · Invoice', input:'PLN EPI Investasi · Input mitra'};
+const TITLE = {ringkasan:'Ringkasan keseluruhan', biomassa:'Pasokan biomassa per PLTU', pengadaan:'Pengadaan dan kontrak', invoice:'Invoice mitra dan rekap', input:'Input realisasi harian'};
 const ROLE_NAME = {superadmin:'Superadmin', admin:'Admin', guest:'Guest', mitra:'Mitra'};
 const COLORS = ['#3f7d3a','#29A8E0','#d9a441','#a8432a','#8b5e34','#045C75','#7b5ea7'];
 const MON = {januari:1,februari:2,maret:3,april:4,mei:5,juni:6,juli:7,agustus:8,september:9,oktober:10,november:11,desember:12};
@@ -1023,8 +1023,8 @@ const mitraField = () => ST.role === "mitra"
   : `<label>Mitra<input type="text" name="mitra" required maxlength="120"></label>`;
 const attachField = () => `<label>Lampiran (PDF/JPG/PNG, maks 4 MB)<input type="file" name="lampiran" accept=".pdf,.jpg,.jpeg,.png"></label>`;
 function renderInput(el){
-  el.innerHTML = `
-    <section class="grid2">
+  const isInv = ST.view === "invoice";
+  const realForm = `
       <div class="panel accent-gold">
         <h3>Realisasi harian</h3>
         <div class="ps">Isi realisasi harian per PLTU. Data masuk ke tab REALISASI.</div>
@@ -1039,7 +1039,8 @@ function renderInput(el){
           <button class="btn-solid" type="submit">Kirim realisasi</button>
           <div class="formmsg" id="mReal"></div>
         </form>
-      </div>
+      </div>`;
+  const invForm = `
       <div class="panel accent-blue">
         <h3>Invoice</h3>
         <div class="ps">Isi invoice yang sudah dikirim ke EPI. Jangan isi nomor rekening di sini.</div>
@@ -1055,16 +1056,22 @@ function renderInput(el){
           <button class="btn-solid" type="submit">Kirim invoice</button>
           <div class="formmsg" id="mInv"></div>
         </form>
-      </div>
-    </section>
-    ${ST.role === "guest" ? "" : `<section class="panel">
+      </div>`;
+  const rekap = `
+    <section class="panel">
       <h3>Rekap invoice</h3>
       <div class="ps">${ST.role === "mitra" ? "Hanya invoice mitra kamu." : "Dibaca dari sheet hasil input. Status ditampilkan apa adanya."}</div>
       <div id="invTbl" class="empty">Memuat rekap...</div>
-    </section>`}`;
-  document.getElementById("fReal").addEventListener("submit", e => submitInput(e, "realisasi", "mReal"));
-  document.getElementById("fInv").addEventListener("submit", e => submitInput(e, "invoice", "mInv"));
-  if (ST.role !== "guest") loadInvoiceTable();
+    </section>`;
+  el.innerHTML = isInv
+    ? `<section class="grid2">${invForm}</section>${rekap}`
+    : `<section>${realForm}</section>`;
+  if (isInv){
+    document.getElementById("fInv").addEventListener("submit", e => submitInput(e, "invoice", "mInv"));
+    loadInvoiceTable();
+  } else {
+    document.getElementById("fReal").addEventListener("submit", e => submitInput(e, "realisasi", "mReal"));
+  }
 }
 async function submitInput(e, sheet, msgId){
   e.preventDefault();
@@ -1214,12 +1221,12 @@ function render(){
   if (ST.view === "ringkasan") renderRingkasan(el);
   if (ST.view === "biomassa") renderBiomassa(el);
   if (ST.view === "pengadaan") renderPengadaan(el);
-  if (ST.view === "input") renderInput(el);
+  if (ST.view === "input" || ST.view === "invoice") renderInput(el);
   queueSave();
   updateBell(alerts().length);
 }
 function renderNavCounts(){
-  const cnt = {biomassa: BIO.length, pengadaan: pengLines().length, ringkasan: "", input: ""};
+  const cnt = {biomassa: BIO.length, pengadaan: pengLines().length, ringkasan: "", invoice: "", input: ""};
   document.querySelectorAll("#nav button").forEach(b => {
     const c = cnt[b.dataset.v];
     b.innerHTML = LABEL[b.dataset.v] + (c !== "" ? ` <span class="cnt">${c}</span>` : "");
