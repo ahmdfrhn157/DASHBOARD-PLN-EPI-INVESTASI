@@ -1200,11 +1200,12 @@ function sisaInfo(jangka, tgl){
   const start = tglTime(tgl);
   // durasi: N hari / N bulan / N tahun dihitung dari tanggal kontrak
   if (!end && start){
-    const d = txt.match(/(\d+)\s*(hari|bulan|tahun|thn|bln)/i);
+    const d = txt.match(/(\d+)\s*(hari|minggu|bulan|tahun|thn|bln)/i);
     if (d){
       const n = +d[1], u = d[2].toLowerCase();
       const e = new Date(start);
       if (u === "hari") e.setDate(e.getDate() + n);
+      else if (u === "minggu") e.setDate(e.getDate() + n * 7);
       else if (u === "tahun" || u === "thn") e.setFullYear(e.getFullYear() + n);
       else e.setMonth(e.getMonth() + n);
       end = e.getTime();
