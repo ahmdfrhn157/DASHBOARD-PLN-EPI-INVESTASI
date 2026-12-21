@@ -575,7 +575,7 @@ function monNum(n){ const k = String(n || "").toLowerCase(); return MON[k] || (k
 function tglTime(s){
   if (!s) return null;
   const t = String(s).trim();
-  let m = t.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+  let m = t.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
   if (m) return new Date(+m[3], +m[2] - 1, +m[1]).getTime();
   m = t.match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
   if (m && monNum(m[2])) return new Date(+m[3], monNum(m[2]) - 1, +m[1]).getTime();
@@ -1193,11 +1193,23 @@ setInterval(() => { if (ST.role) loadPengSheet(); }, 5 * 60 * 1000);
 // sisa jangka waktu: dua tanggal dalam teks dianggap awal dan akhir, yang terakhir jadi tanggal berakhir
 // Dua format jangka waktu: "N hari" dihitung dari tanggal kontrak; atau rentang tanggal (yang terakhir = berakhir).
 function sisaInfo(jangka, tgl){
-  const re = /(\d{1,2}[\s-]+[A-Za-z]+[\s-]+\d{2,4}|\d{2}-\d{2}-\d{4})/g, dates = []; let m;
-  while ((m = re.exec(jangka || ""))) { const t = tglTime(m[0]); if (t) dates.push(t); }
+  const re = /(\d{1,2}[\s-]+[A-Za-z]+[\s-]+\d{2,4}|\d{1,2}[-\/]\d{1,2}[-\/]\d{4})/g, dates = []; let m;
+  const txt = String(jangka || "");
+  while ((m = re.exec(txt))) { const t = tglTime(m[0]); if (t) dates.push(t); }
   let end = dates.length ? dates[dates.length - 1] : null;
-  const d = String(jangka || "").match(/(\d+)\s*hari/i), start = tglTime(tgl);
-  if (!end && d && start) end = start + (+d[1]) * 86400000;
+  const start = tglTime(tgl);
+  // durasi: N hari / N bulan / N tahun dihitung dari tanggal kontrak
+  if (!end && start){
+    const d = txt.match(/(\d+)\s*(hari|bulan|tahun|thn|bln)/i);
+    if (d){
+      const n = +d[1], u = d[2].toLowerCase();
+      const e = new Date(start);
+      if (u === "hari") e.setDate(e.getDate() + n);
+      else if (u === "tahun" || u === "thn") e.setFullYear(e.getFullYear() + n);
+      else e.setMonth(e.getMonth() + n);
+      end = e.getTime();
+    }
+  }
   if (!end) return null;
   return {end, days: Math.ceil((end - Date.now()) / 86400000)};
 }
