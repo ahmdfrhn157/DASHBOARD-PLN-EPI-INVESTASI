@@ -8,8 +8,8 @@
  * Setelah ubah kode atau menambah izin, deploy ulang (Deploy > Manage deployments > Edit > New version).
  */
 const SHEET_ID = "1p7G9c5Pji2eMhx4EppuVhVUtH_21wi8LVKTOuvjnVvY";
-const ATTACH_FOLDER_ID = "";
-const OUTPUT_FOLDER_ID = "";
+const ATTACH_FOLDER_ID = "1tBss1Fkyfk4Zd3PHB27pvQQBcAHWDL9B";
+const OUTPUT_FOLDER_ID = "1tBss1Fkyfk4Zd3PHB27pvQQBcAHWDL9B";
 const MAX_FIELD = 500;
 const MAX_BYTES = 4 * 1024 * 1024;
 const ALLOWED_MIME = ["application/pdf", "image/jpeg", "image/png"];
