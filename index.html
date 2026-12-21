@@ -1109,7 +1109,7 @@ async function loadInvoiceTable(){
       <tbody>${body.map(r => `<tr>${head.map((_, i) => {
         const v = r[i] || "";
         if (i === si) return `<td><span class="pill ${/lengkap|sudah/i.test(v) ? "ok" : /revisi/i.test(v) ? "low" : /verif/i.test(v) ? "mid" : "pend"}">${esc(v || "-")}</span></td>`;
-        if (/^lampiran$/i.test(head[i]) && /^https?:/.test(v)) return `<td><a href="${esc(v)}" target="_blank" rel="noopener">Lihat</a></td>`;
+        if (/^(lampiran|berkas)$/i.test(head[i]) && /^https?:/.test(v)) return `<td><a href="${esc(v)}" target="_blank" rel="noopener">Lihat</a></td>`;
         return `<td>${esc(v)}</td>`;
       }).join("")}</tr>`).join("")}</tbody></table></div>`;
   } catch (ex){
