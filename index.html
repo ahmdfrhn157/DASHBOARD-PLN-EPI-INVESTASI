@@ -1179,19 +1179,24 @@ async function loadPengSheet(){
 }
 setInterval(() => { if (ST.role) loadPengSheet(); }, 5 * 60 * 1000);
 // sisa jangka waktu: dua tanggal dalam teks dianggap awal dan akhir, yang terakhir jadi tanggal berakhir
-function sisaInfo(jangka){
+// Dua format jangka waktu: "N hari" dihitung dari tanggal kontrak; atau rentang tanggal (yang terakhir = berakhir).
+function sisaInfo(jangka, tgl){
   const re = /(\d{1,2}[\s-]+[A-Za-z]+[\s-]+\d{2,4}|\d{2}-\d{2}-\d{4})/g, dates = []; let m;
   while ((m = re.exec(jangka || ""))) { const t = tglTime(m[0]); if (t) dates.push(t); }
-  if (!dates.length) return null;
-  return {end: dates[dates.length - 1], days: Math.ceil((dates[dates.length - 1] - Date.now()) / 86400000)};
+  let end = dates.length ? dates[dates.length - 1] : null;
+  const d = String(jangka || "").match(/(\d+)\s*hari/i), start = tglTime(tgl);
+  if (!end && d && start) end = start + (+d[1]) * 86400000;
+  if (!end) return null;
+  return {end, days: Math.ceil((end - Date.now()) / 86400000)};
 }
 function sisaTxt(k){
   if (!k) return "-";
-  const s = sisaInfo(k.jangka);
+  const s = sisaInfo(k.jangka, k.tgl);
   if (!s) return esc(k.jangka || "-");
-  if (s.days < 0) return '<span class="pill low">Berakhir</span>';
-  if (s.days <= 30) return `<span class="pill mid">${s.days} hari</span>`;
-  return `${s.days} hari`;
+  const sub = `<div class="sub">s/d ${new Date(s.end).toLocaleDateString("id-ID", {day: "2-digit", month: "short", year: "numeric"})}</div>`;
+  if (s.days < 0) return `<span class="pill low">Berakhir</span>${sub}`;
+  if (s.days <= 30) return `<span class="pill mid">${s.days} hari</span>${sub}`;
+  return `${s.days} hari${sub}`;
 }
 
 // ---------- Kontrol utama ----------
