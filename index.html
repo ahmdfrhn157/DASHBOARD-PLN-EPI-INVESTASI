@@ -1129,6 +1129,9 @@ async function loadInvoiceTable(){
 const PENG_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTM4AIT-75iyZhko4l7skk3yi2h6plicwqTzbDvnX82cmo0KR5iw9B9I_KREA7GFRFoo0MaaAVGv4WC/pub?output=csv";
 const PENG_FALLBACK = APP.peng.pengadaan;
 const normNo = s => String(s || "").trim().toUpperCase().replace(/\s+/g, "");
+// Jangka waktu yang dipastikan manual (sumber: Tika). Hanya dipakai kalau kolom Jangka Waktu di sheet kosong.
+const JANGKA_MANUAL = {"024.PJ/DAN.01.01/PLNEI010000/2026": "90 hari"};
+const jangkaManual = no => { const n = normNo(no); for (const k in JANGKA_MANUAL) if (n.indexOf(normNo(k)) >= 0) return JANGKA_MANUAL[k]; return ""; };
 function buildPengFromSheet(rows){
   const head = rows[0].map(h => h.trim().toLowerCase());
   const col = (...names) => { for (const n of names){ const i = head.indexOf(n); if (i >= 0) return i; } return -1; };
@@ -1147,6 +1150,7 @@ function buildPengFromSheet(rows){
     ["nama", "jenis", "metode"].forEach(k => { if (!cur[k]) cur[k] = last[k]; });
     if (!cur.nama) return;
     last = cur;
+    if (!cur.jangka && cur.no) cur.jangka = jangkaManual(cur.no);
     const key = cur.nama.toLowerCase();
     const old = oldP[key];
     if (!byNama[key]){
