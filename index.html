@@ -529,7 +529,7 @@ const APP = {"peng": {"pengadaan": [{"id": "001", "nama": "Pengadaan Bahan Bakar
 let PENG = APP.peng.pengadaan;
 const BIO = APP.bio;
 const AUTOSAVE_MIN = 2;
-const MENUS = {superadmin:['ringkasan','biomassa','pengadaan','input'], admin:['biomassa','pengadaan','input'], guest:['biomassa'], mitra:['input']};
+const MENUS = {superadmin:['ringkasan','biomassa','pengadaan','input'], admin:['biomassa','pengadaan','input'], guest:['biomassa','input'], mitra:['input']};
 const LABEL = {ringkasan:'Ringkasan', biomassa:'Biomassa', pengadaan:'Pengadaan', input:'Input & Invoice'};
 const EYEBROW = {ringkasan:'PLN EPI Investasi · Ringkasan', biomassa:'PLN EPI Investasi · Biomassa Sawdust', pengadaan:'PLN EPI Investasi · Pengadaan', input:'PLN EPI Investasi · Input mitra'};
 const TITLE = {ringkasan:'Ringkasan keseluruhan', biomassa:'Pasokan biomassa per PLTU', pengadaan:'Pengadaan dan kontrak', input:'Input realisasi & rekap invoice'};
@@ -1057,14 +1057,14 @@ function renderInput(el){
         </form>
       </div>
     </section>
-    <section class="panel">
+    ${ST.role === "guest" ? "" : `<section class="panel">
       <h3>Rekap invoice</h3>
       <div class="ps">${ST.role === "mitra" ? "Hanya invoice mitra kamu." : "Dibaca dari sheet hasil input. Status ditampilkan apa adanya."}</div>
       <div id="invTbl" class="empty">Memuat rekap...</div>
-    </section>`;
+    </section>`}`;
   document.getElementById("fReal").addEventListener("submit", e => submitInput(e, "realisasi", "mReal"));
   document.getElementById("fInv").addEventListener("submit", e => submitInput(e, "invoice", "mInv"));
-  loadInvoiceTable();
+  if (ST.role !== "guest") loadInvoiceTable();
 }
 async function submitInput(e, sheet, msgId){
   e.preventDefault();
